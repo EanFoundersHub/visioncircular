@@ -3295,7 +3295,9 @@ function findMilestoneEvidenceFiles(type) {
     const estado = norm(vcArchivoValue(file, ['Estado', 'estado']));
     if (estado !== 'asociado') return false;
     const tipo = norm(vcArchivoValue(file, ['TipoArchivo', 'tipoArchivo']));
-    return tipo === wanted || tipo.includes(wanted);
+    // Los cuatro hitos institucionales son exclusivos de Mentoría.
+    // Los hitos con otra modalidad no deben aparecer como entregables de Mentoría.
+    return tipo === wanted || tipo.startsWith(wanted + ' | mentoria | ');
   });
 }
 
@@ -3357,6 +3359,8 @@ function findRequiredDocFiles(type) {
     const tipo = norm(vcArchivoValue(file, ['TipoArchivo', 'tipoArchivo']));
     const nombre = norm(vcArchivoValue(file, ['NombreArchivo', 'Title', '{Name}']));
     if (tipo === wanted || tipo.includes(wanted)) return true;
+    // Impedir que planes específicos de otras modalidades cuenten como plan de Mentoría.
+    if (tipo.startsWith('plan de trabajo | ')) return false;
     if (wanted === 'linea base') return nombre.includes('linea base');
     if (wanted === 'plan de trabajo individual') return nombre.includes('plan de trabajo') || nombre.includes('pti');
     return false;
