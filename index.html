@@ -2100,7 +2100,20 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .vc-milestone-description{color:var(--fh-charcoal);font-size:12px;line-height:1.45;font-weight:600;margin-bottom:9px}
   .vc-milestone-docs .vc-required-card{grid-template-columns:44px minmax(0,1fr);align-items:start}
   .vc-milestone-docs .vc-required-action{grid-column:2;justify-self:start;white-space:normal}
-  .vc-advisor-deliverables{padding:16px 20px;margin:18px 0;border:1px solid rgba(105,166,216,.16);border-radius:16px;background:#fff}
+  .vc-advisor-deliverables{padding:18px 20px;margin:18px 0;border:1px solid rgba(105,166,216,.16);border-radius:16px;background:#fff}
+  .vc-named-hitos{margin-top:18px}
+  .vc-named-hito-list{display:grid;gap:12px;margin:14px 0 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vc-named-hito{display:flex;flex-direction:column;gap:10px;border:1.5px solid rgba(105,166,216,.18);border-radius:16px;padding:16px;background:#fff}
+  .vc-named-hito-title{font-size:15px;font-weight:900;color:var(--fh-black)}
+  .vc-named-hito label{font-size:11.5px;font-weight:900;color:var(--fh-teal-dark)}
+  .vc-named-hito input{font:600 13px 'Poppins',sans-serif;min-height:43px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--fh-line);width:100%;background:#fff;color:var(--fh-black)}
+  .vc-named-hito input:focus{border-color:var(--fh-teal);outline:3px solid rgba(105,166,216,.14)}
+  .vc-named-hito .vc-required-status{flex:1}
+  .vc-named-hito .vc-required-action{align-self:flex-start;white-space:normal}
+  .vc-add-hito{background:#fff;border:1.5px solid var(--fh-teal-dark);color:var(--fh-teal-dark);border-radius:12px;padding:10px 15px;cursor:pointer;font:800 12px 'Poppins',sans-serif}
+  .vc-add-hito:hover{background:var(--fh-teal-pale)}
+  .vc-hito-helper{font-size:12px;line-height:1.45;color:var(--fh-muted);margin:5px 0 12px}
+  @media(max-width:760px){.vc-named-hito-list{grid-template-columns:1fr}.vc-named-hito .vc-required-action{width:100%}}
   .vc-advisor-deliverables h3{font-size:16px;margin:0 0 5px;font-weight:900;color:var(--fh-teal-dark)}
   .vc-advisor-deliverables p{font-size:12.5px;margin:0;color:var(--fh-charcoal);line-height:1.5}
   .vc-required-card{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;padding:17px 18px;background:#fff;border:1.5px solid rgba(105,166,216,.18);border-radius:18px;min-height:108px;transition:.2s ease}
@@ -2370,10 +2383,31 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
                   </article>
                 </div>
               </section>
+        <section class="vc-required-docs vc-named-hitos" aria-label="Hitos adicionales de mentoría">
+          <div class="vc-required-docs-kicker">Hitos adicionales</div>
+          <h3 class="vc-required-docs-title">Registrar otros hitos de Mentoría</h3>
+          <p class="vc-hito-helper">Puedes añadir más hitos además de los cuatro establecidos. Cada hito adicional debe tener nombre antes de asociar su evidencia.</p>
+          <div class="vc-named-hito-list" id="vc-mentor-named-hitos"></div>
+          <button type="button" class="vc-add-hito" id="vc-mentor-add-hito">+ Agregar otro hito</button>
+        </section>
       </div>
       <section id="vc-advisor-deliverables" class="vc-advisor-deliverables" aria-label="Documentos de asesoría" style="display:none">
-        <h3 id="vc-advisor-deliverables-title">Entregables de asesoría</h3>
-        <p id="vc-advisor-deliverables-explanation">Los documentos de soporte se cargan en la bitácora correspondiente usando «Añadir archivo de apoyo».</p>
+        <div class="vc-required-docs-kicker">Documentación del acompañamiento</div>
+        <h3 class="vc-required-docs-title" id="vc-advisor-deliverables-title">Entregables de asesoría</h3>
+        <p class="vc-required-docs-sub" id="vc-advisor-deliverables-explanation">Cada modalidad tiene sus propios documentos.</p>
+        <div class="vc-required-grid" style="margin-top:14px">
+          <article class="vc-required-card" id="vc-advisor-plan-card">
+            <div class="vc-required-check" id="vc-advisor-plan-check">1</div>
+            <div><div class="vc-required-name">Plan de Trabajo</div><div class="vc-required-status" id="vc-advisor-plan-status">Pendiente de cargar</div></div>
+            <button type="button" class="vc-required-action" id="vc-advisor-plan-btn">Cargar Plan de Trabajo</button>
+          </article>
+        </div>
+        <div class="vc-named-hitos">
+          <h3 class="vc-required-docs-title">Hitos de esta asesoría</h3>
+          <p class="vc-hito-helper">Registra por lo menos un hito. Es obligatorio escribir su nombre para cargar una evidencia. Puedes agregar más hitos cuando los necesites.</p>
+          <div class="vc-named-hito-list" id="vc-advisor-named-hitos"></div>
+          <button type="button" class="vc-add-hito" id="vc-advisor-add-hito">+ Agregar otro hito</button>
+        </div>
       </section>
       <div class="fh-bita-tabs" id="bita-tabs"></div>
       <div id="bita-content"></div>
@@ -3404,6 +3438,136 @@ function goToRequiredDocs() {
   }, 120);
 }
 
+
+const VC_HITO_DRAFT_NAMES = new Map();
+const VC_HITO_VISIBLE_COUNTS = new Map();
+const VC_HITO_TYPES = ['Mentoría','Asesoría comercial','Asesoría financiera'];
+
+function vcNamedHitoPrefix(number){ return 'Evidencia Hito ' + number; }
+function vcNamedHitoFileData(file){
+  const tipo = String(vcArchivoValue(file, ['TipoArchivo','tipoArchivo']) || '');
+  const match = tipo.match(/^Evidencia Hito (\\d+)\\s*\\|\\s*(Mentoría|Asesoría comercial|Asesoría financiera)\\s*\\|\\s*(.+)$/i);
+  if (!match || !VC_HITO_TYPES.some(t => norm(t) === norm(match[2]))) return null;
+  return { number:Number(match[1]), modalidad:VC_HITO_TYPES.find(t=>norm(t)===norm(match[2])), name:match[3].trim() };
+}
+function vcAssociatedFilesForDocument(type){
+  const wanted = norm(type);
+  return (Array.isArray(data.archivos)?data.archivos:[]).filter(f =>
+    norm(vcArchivoValue(f,['Estado','estado'])) === 'asociado' &&
+    norm(vcArchivoValue(f,['TipoArchivo','tipoArchivo'])) === wanted
+  );
+}
+function vcAssociatedNamedHitos(type){
+  return (Array.isArray(data.archivos)?data.archivos:[]).filter(f => {
+    if (norm(vcArchivoValue(f,['Estado','estado'])) !== 'asociado') return false;
+    const info=vcNamedHitoFileData(f);
+    return info && info.modalidad===type && (type !== 'Mentoría' || info.number >= 5);
+  });
+}
+function vcLatestDocFile(files){
+  return files.slice().sort((a,b) =>
+    Date.parse(vcArchivoValue(b,['Modified','Created','FechaCarga'])||0) -
+    Date.parse(vcArchivoValue(a,['Modified','Created','FechaCarga'])||0)
+  )[0] || null;
+}
+function vcDocumentStatus(target,files){
+  target.textContent='';
+  if(!files.length){
+    target.textContent='Pendiente de cargar';
+    return;
+  }
+  const latest=vcLatestDocFile(files);
+  const success=document.createElement('span');
+  success.className='vc-required-file-state';
+  success.textContent='Archivo asociado';
+  const label=document.createElement('span');
+  label.className='vc-required-file-name';
+  label.textContent=vcArchivoValue(latest,['NombreArchivo','Title','{Name}'])||'Documento';
+  target.appendChild(success);
+  target.appendChild(label);
+}
+function vcRenderNamedHitos(type){
+  const isMentor=type==='Mentoría';
+  const list=document.getElementById(isMentor?'vc-mentor-named-hitos':'vc-advisor-named-hitos');
+  const add=document.getElementById(isMentor?'vc-mentor-add-hito':'vc-advisor-add-hito');
+  if(!list || !add) return;
+  const company=Number(data?.empresaId)||0;
+  if(!company) return;
+  const nameKey=`${company}:${type}`;
+  const first=isMentor?5:1;
+  const recorded=vcAssociatedNamedHitos(type);
+  const maxSaved=recorded.reduce((n,file)=>Math.max(n,vcNamedHitoFileData(file)?.number||0),first-1);
+  const maxToShow=Math.max(first,maxSaved,VC_HITO_VISIBLE_COUNTS.get(nameKey)||first);
+  list.textContent='';
+  for(let n=first;n<=Math.min(maxToShow,30);n++){
+    const saved=recorded.filter(f=>vcNamedHitoFileData(f)?.number===n);
+    const latest=vcLatestDocFile(saved);
+    const storedName=latest?vcNamedHitoFileData(latest)?.name||'':'';
+    const draftKey=nameKey+':'+n;
+    const card=document.createElement('article');
+    card.className='vc-named-hito';
+    const title=document.createElement('div');
+    title.className='vc-named-hito-title';
+    title.textContent='Hito '+n;
+    const label=document.createElement('label');
+    label.textContent='Nombre del hito *';
+    const input=document.createElement('input');
+    input.type='text';input.required=true;input.maxLength=90;
+    input.id='vc-hito-name-'+company+'-'+(isMentor?'mentoria':type==='Asesoría comercial'?'comercial':'financiera')+'-'+n;
+    label.htmlFor=input.id;
+    input.placeholder='Ej.: Propuesta comercial validada';
+    input.value=VC_HITO_DRAFT_NAMES.get(draftKey)??storedName;
+    input.addEventListener('input',()=>VC_HITO_DRAFT_NAMES.set(draftKey,input.value));
+    const status=document.createElement('div');
+    status.className='vc-required-status';
+    vcDocumentStatus(status,saved);
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='vc-required-action';
+    btn.textContent=saved.length?'Reemplazar evidencia':'Cargar evidencia del hito';
+    btn.addEventListener('click',()=>{
+      const name=input.value.trim().replace(/\\|/g,'-').replace(/\\s+/g,' ');
+      if(!name){input.setCustomValidity('El nombre del hito es obligatorio.');input.reportValidity();input.focus();return;}
+      input.setCustomValidity('');
+      input.value=name;
+      VC_HITO_DRAFT_NAMES.set(draftKey,name);
+      const tipoArchivo=`${vcNamedHitoPrefix(n)} | ${type} | ${name}`;
+      if(typeof window.vcOpenRequiredDoc==='function') window.vcOpenRequiredDoc(tipoArchivo,type,name);
+      else toast('El cargador documental no está disponible.',true);
+    });
+    input.addEventListener('input',()=>input.setCustomValidity(''));
+    card.append(title,label,input,status,btn);
+    list.appendChild(card);
+  }
+  add.onclick=()=>{
+    const last=list.lastElementChild;
+    const prev=last?.querySelector('input');
+    if(prev && !prev.value.trim()){
+      prev.setCustomValidity('Debes poner nombre al hito antes de añadir otro.');
+      prev.reportValidity();prev.focus();return;
+    }
+    const next=Math.max(maxToShow+1,first+1);
+    if(next>30){toast('Máximo 30 hitos por modalidad.',true);return;}
+    VC_HITO_VISIBLE_COUNTS.set(nameKey,next);
+    vcRenderNamedHitos(type);
+    const all=list.querySelectorAll('input');
+    all[all.length-1]?.focus();
+  };
+}
+function vcRenderAdvisorPlan(type){
+  const requestedType=`Plan de Trabajo | ${type}`;
+  const files=vcAssociatedFilesForDocument(requestedType);
+  const card=document.getElementById('vc-advisor-plan-card');
+  const check=document.getElementById('vc-advisor-plan-check');
+  const status=document.getElementById('vc-advisor-plan-status');
+  const btn=document.getElementById('vc-advisor-plan-btn');
+  if(!card||!check||!status||!btn) return;
+  card.classList.toggle('is-complete',files.length>0);
+  check.textContent=files.length?'✓':'1';
+  vcDocumentStatus(status,files);
+  btn.textContent=files.length?'Reemplazar Plan de Trabajo':'Cargar Plan de Trabajo';
+  btn.onclick=()=>window.vcOpenRequiredDoc?.(requestedType,type);
+}
+
 function renderBitacoras() {
   const typeTabsEl = document.getElementById('vc-bita-type-tabs');
   const tabsEl = document.getElementById('bita-tabs');
@@ -3430,7 +3594,13 @@ function renderBitacoras() {
     const title = document.getElementById('vc-advisor-deliverables-title');
     const explanation = document.getElementById('vc-advisor-deliverables-explanation');
     if (title) title.textContent = 'Entregables de ' + activeBitaType.toLowerCase();
-    if (explanation) explanation.textContent = 'Los soportes de ' + activeBitaType.toLowerCase() + ' se adjuntan a sus respectivas bitácoras mediante «Añadir archivo de apoyo». No se mezclan con los entregables de Mentoría.';
+    if (explanation) explanation.textContent = 'Carga el Plan de Trabajo y los hitos de esta modalidad. Los documentos se asocian a la empresa sin generar una bitácora ficticia.';
+  }
+
+  if(isMentoria) vcRenderNamedHitos('Mentoría');
+  else {
+    vcRenderAdvisorPlan(activeBitaType);
+    vcRenderNamedHitos(activeBitaType);
   }
 
   const counts = {
@@ -4091,6 +4261,7 @@ function resetView() {
   let mode = 'new';
   let existingSessionNum = null;
   let requiredDocType = '';
+  let documentHitoName = '';
   let selectedTipoAcompanamiento = '';
 
   function setTipoAcompanamiento(value='') {
@@ -4445,16 +4616,21 @@ function resetView() {
     modal.classList.add('active'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; setTimeout(()=>f.uploader.focus(),50);
   }
 
-  function openRequiredDocModal(docType) {
+  function openRequiredDocModal(docType, docModalidad='Mentoría', nombreHito='') {
     const currentCedula = (typeof getCurrentCedula === 'function' ? getCurrentCedula() : '') || (typeof data !== 'undefined' && data?.cedula ? data.cedula : '');
     if (!currentCedula || !data?.empresaId) { if(typeof toast==='function') toast('Primero selecciona una empresa.', true); return; }
     existingSessionNum = null;
     setModalMode('required-doc', docType);
-    setTipoAcompanamiento('');
+    documentHitoName=String(nombreHito||'').trim();
+    setTipoAcompanamiento(docModalidad);
+    if(/^Evidencia Hito \\d+\\s*\\|/.test(docType) && !documentHitoName) {
+      toast('Debes escribir el nombre del hito antes de cargarlo.',true);
+      return;
+    }
     f.cedula.value = String(currentCedula);
     f.nombre.value = String(findPrediagValue(['Nombre completo de quien diligencia el formulario']) || '—');
     f.empresa.value = String(data?.empresaConsulta || '—');
-    f.fecha.value = localDateTimeValue();
+    f.fecha.value = '';
     f.mentor.value = '';
     f.avances.value = '';
     f.compromisos.value = '';
@@ -4563,7 +4739,7 @@ function resetView() {
           ? 'Asociando el archivo a la bitácora existente…'
           : (createdBitacora ? 'Reintentando asociación de la grabación…' : 'Registrando la bitácora y asociando la grabación…')));
 
-    const payload={cedula:f.cedula.value.trim(),nombre:f.nombre.value.trim(),empresa:f.empresa.value.trim(),fechaSesion:new Date(f.fecha.value).toISOString(),mentor:f.mentor.value.trim(),tipoAcompanamiento:selectedTipoAcompanamiento||'Mentoría',avances:f.avances.value.trim(),compromisos:f.compromisos.value.trim()};
+    const payload={cedula:f.cedula.value.trim(),nombre:f.nombre.value.trim(),empresa:f.empresa.value.trim(),fechaSesion:isRequiredDocMode()?null:new Date(f.fecha.value).toISOString(),mentor:f.mentor.value.trim(),tipoAcompanamiento:selectedTipoAcompanamiento||'Mentoría',avances:f.avances.value.trim(),compromisos:f.compromisos.value.trim()};
     try {
       // Línea Base y Plan de Trabajo Individual NO crean bitácora.
       if(!isRequiredDocMode() && !createdBitacora) {
@@ -4574,7 +4750,7 @@ function resetView() {
         createdBitacora=created;
       }
 
-      // Los entregables iniciales se asocian directamente a la empresa.
+      // Los planes de trabajo y los hitos (incluidos los personalizados) se asocian directamente a la empresa.
       // Se incluye empresaId para que Power Automate pueda distinguir esta ruta
       // y se envía bitacoraId nulo en lugar de inventar una BitacoraID = 0.
       const associatePayload={
@@ -4592,7 +4768,8 @@ function resetView() {
         cargadoPor:isRequiredDocMode()?'Mentor':(f.uploader.value.trim()||f.mentor.value.trim()),
         correoCargador:isRequiredDocMode()?'':f.uploaderEmail.value.trim(),
         tipoArchivo:currentTipoArchivo(),
-        tipoAcompanamiento:isRequiredDocMode()?null:payload.tipoAcompanamiento,
+        tipoAcompanamiento:payload.tipoAcompanamiento,
+        nombreHito:isRequiredDocMode()?(documentHitoName||null):null,
         asociacionEmpresa:isRequiredDocMode()
       };
       const assocRes=await fetch(ASSOCIATE_FILE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(associatePayload)});
