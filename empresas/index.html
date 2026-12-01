@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Mi progreso · Visión Circular</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    :root{--blue:#055382;--sky:#69A6D8;--teal:#47BEC2;--green:#009669;--lime:#ADCE57;--cream:#F6F0E5;--ink:#171716;--muted:#747872;--line:#e4e8e6;--shadow:0 14px 34px rgba(32,27,18,.07)}
+    body{margin:0;min-height:100vh;font-family:Poppins,sans-serif;background:radial-gradient(circle at 92% 4%,#dceaf3,transparent 250px),linear-gradient(180deg,#fff9ef,#f6f0e5);color:var(--ink)}
+    button,input{font:inherit}
+    .top{padding:16px max(20px,calc((100vw - 1260px)/2));background:rgba(255,255,255,.88);border-bottom:1px solid #e6dac8;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}.brand-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;font-weight:900}
+    .brand strong{font-size:15px;display:block}.brand small{font-size:11px;color:var(--blue);font-weight:700}
+    .readonly{font-size:11px;background:#eaf6ed;border:1px solid #cee9d5;border-radius:99px;padding:8px 11px;color:#137750;font-weight:800}
+    main{max-width:1260px;margin:auto;padding:27px 22px 65px}
+    .hero{padding:30px;border-radius:23px;background:linear-gradient(115deg,#fff,#f0f9fd 72%,#eef9f2);border:1px solid #d7e5eb;box-shadow:var(--shadow);margin-bottom:18px}
+    .kicker{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:900;color:var(--blue)}
+    h1{margin:8px 0 5px;font-size:clamp(25px,4vw,38px);line-height:1.15}p{line-height:1.55}
+    .intro{font-size:14px;color:#55606a;margin:0}
+    .notice{padding:18px 20px;border-radius:16px;background:#fff;border:1px solid #d7e5eb;color:#4d5a60;font-size:13px;margin:18px 0;line-height:1.65}
+    .notice.error{border-color:#f4c6c6;color:#a43333;background:#fff8f7}
+    .tabs{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 17px}
+    .tab{padding:11px 16px;background:#fff;border:1px solid #d8e1e5;border-radius:13px;cursor:pointer;color:var(--blue);font-size:12px;font-weight:850}
+    .tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0 20px}
+    .stat{background:#fff;padding:19px;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
+    .stat label{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:10px;font-weight:850}
+    .stat strong{display:block;margin-top:10px;font-size:28px;line-height:1.1;color:var(--blue)}
+    .panel{background:rgba(255,255,255,.96);border:1px solid #dfe7e9;box-shadow:var(--shadow);padding:22px;border-radius:20px;margin-top:16px}
+    .panel h2{margin:0 0 6px;font-size:20px}.panel .sub{font-size:12px;margin:0 0 16px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .doc{border:1px solid #dbe6e8;border-radius:14px;background:#fff;padding:15px;min-width:0}
+    .doc small{font-size:10px;color:var(--blue);font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+    .doc h3{margin:5px 0 7px;font-size:14px;overflow-wrap:anywhere}.doc p{font-size:12px;color:var(--muted);margin:5px 0}
+    .status{display:inline-flex;font-size:10.5px;font-weight:900;border-radius:100px;padding:5px 9px;background:#eef3f6;color:var(--blue)}
+    .status.ok{background:#e9f6ee;color:#057a55}
+    .link{display:inline-flex;gap:6px;align-items:center;margin-top:9px;padding:8px 12px;border-radius:10px;background:var(--blue);color:#fff;text-decoration:none;font-size:11px;font-weight:800}
+    .link:focus-visible,.tab:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+    .list{display:grid;gap:12px}
+    .bita{padding:18px;border-radius:16px;border:1px solid #e0e8ea;background:#fff;min-width:0}
+    .bita-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .bita h3{margin:0;font-size:15px}.meta{font-size:11px;color:var(--muted);margin:6px 0 0}
+    .detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .field{background:#f9fbfc;border-radius:11px;padding:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .field strong{display:block;font-size:10px;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+    .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    input[type=search]{min-height:43px;padding:10px 12px;border:1px solid #ccdbe2;border-radius:11px;flex:1;min-width:180px;max-width:500px}
+    .empty{color:var(--muted);font-size:13px;margin:12px 0}
+    .foot{font-size:11px;color:var(--muted);padding-top:25px;text-align:center}
+    [hidden]{display:none!important}
+    @media(max-width:860px){.stats,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail{grid-template-columns:1fr}}
+    @media(max-width:560px){.stats,.grid{grid-template-columns:1fr}.hero{padding:22px}.panel{padding:17px}.top{padding:13px 17px}}
+  </style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brand-icon">VC</span><span><strong>Visión Circular · ANDI</strong><small>Portal de seguimiento empresarial</small></span></div><span class="readonly">Solo consulta · sin edición</span></header>
+<main>
+  <section class="hero">
+    <div class="kicker">Mi empresa · Seguimiento del programa</div>
+    <h1 id="empresa-title">Acceso a mi progreso</h1>
+    <p class="intro">Consulta las bitácoras, los planes de trabajo, los hitos, las evidencias y la biblioteca de formación del programa.</p>
+  </section>
+  <section class="notice" id="state" role="status">Verificando el acceso individual de tu empresa…</section>
+  <div id="workspace" hidden>
+    <div class="stats">
+      <div class="stat"><label>Bitácoras</label><strong id="stat-bitas">0</strong></div>
+      <div class="stat"><label>Archivos asociados</label><strong id="stat-files">0</strong></div>
+      <div class="stat"><label>Hitos con evidencia</label><strong id="stat-hitos">0</strong></div>
+      <div class="stat"><label>Planes cargados</label><strong id="stat-plans">0</strong></div>
+    </div>
+    <nav class="tabs" aria-label="Secciones del portal">
+      <button class="tab active" type="button" data-tab="resumen" aria-current="page">Mi progreso</button>
+      <button class="tab" type="button" data-tab="bitacoras">Bitácoras</button>
+      <button class="tab" type="button" data-tab="archivos">Todos los archivos</button>
+      <button class="tab" type="button" id="biblioteca">Biblioteca documental ↗</button>
+    </nav>
+    <section id="pane-resumen">
+      <section class="panel"><h2>Entregables de Mentoría</h2><p class="sub">Línea Base, Plan de Trabajo Individual y evidencias de los cuatro hitos establecidos.</p><div class="grid" id="mentor-progress"></div></section>
+      <section class="panel"><h2>Asesoría Comercial</h2><p class="sub">Plan de Trabajo e hitos particulares de asesoría comercial.</p><div class="grid" id="commercial-progress"></div></section>
+      <section class="panel"><h2>Asesoría Financiera</h2><p class="sub">Plan de Trabajo e hitos particulares de asesoría financiera.</p><div class="grid" id="financial-progress"></div></section>
+    </section>
+    <section id="pane-bitacoras" class="panel" hidden>
+      <h2>Historial de bitácoras</h2><p class="sub">Sesiones registradas por mentores y asesores. Este portal no permite modificarlas.</p>
+      <div class="filters"><input id="search-bitas" type="search" placeholder="Buscar en bitácoras…" aria-label="Buscar en las bitácoras"></div>
+      <div class="list" id="bitas-list"></div>
+    </section>
+    <section id="pane-archivos" class="panel" hidden>
+      <h2>Documentos y evidencias asociados</h2><p class="sub">Solo aparecen archivos de tu empresa. Abrirlos puede requerir permisos de Microsoft OneDrive o SharePoint.</p>
+      <div class="filters"><input id="search-files" type="search" placeholder="Buscar documento, evidencia o grabación…" aria-label="Buscar archivos"></div>
+      <div class="grid" id="files-list"></div>
+    </section>
+  </div>
+  <div class="foot">Visión Circular · Información de consulta. La disponibilidad de cada documento depende de los permisos de SharePoint.</div>
+</main>
+<script src="./config.js"></script>
+<script>
+(function(){
+'use strict';
+const API=String(window.VC_EMPRESAS_API||'').replace(/\/$/,'');
+const qs=id=>document.getElementById(id);
+const token=(new URLSearchParams(location.hash.slice(1))).get('acceso')||'';
+const types=['Mentoría','Asesoría comercial','Asesoría financiera'];
+let state={empresa:'',archivos:[],bitacoras:[]};
+function norm(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function v(o,keys){for(const k of keys)if(o && o[k]!=null && String(o[k]).trim())return String(o[k]);return ''}
+function attached(f){return norm(v(f,['Estado','estado']))==='asociado'}
+function fileType(f){return v(f,['TipoArchivo','tipoArchivo'])}
+function fileName(f){return v(f,['NombreArchivo','Title','{Name}'])||'Archivo sin nombre'}
+function safeUrl(f){
+  let url=v(f,['WebUrl','webUrl','UrlArchivo','URL','LinkArchivo']);
+  if(!url){
+    let path=v(f,['RutaArchivo','rutaArchivo']).replace(/^\/+/, '').replace(/^Documents\//i,'');
+    if(path && !path.includes('..') && !path.includes('\\')){
+      url='https://universidadeaneduco-my.sharepoint.com/personal/foundershub_universidadean_edu_co/Documents/'+path.split('/').map(encodeURIComponent).join('/');
+    }
+  }
+  try {const u=new URL(url);return u.protocol==='https:'?u.href:null}catch{return null}
+}
+function formatDate(value){
+  if(!value)return 'Fecha no registrada';
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat('es-CO',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);
+}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n}
+function linkFile(f,label='Abrir archivo ↗'){
+  const url=safeUrl(f);if(!url)return el('p','meta','Sin enlace disponible');
+  const a=el('a','link',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;
+}
+function latest(files){return files.slice().sort((a,b)=>Date.parse(v(b,['Modified','Created','FechaCarga'])||0)-Date.parse(v(a,['Modified','Created','FechaCarga'])||0))[0]}
+function docCard(title,files,subtitle=''){
+  const box=el('article','doc');box.appendChild(el('small','',subtitle||'Documento'));
+  box.appendChild(el('h3','',title));
+  box.appendChild(el('span','status'+(files.length?' ok':''),files.length?'✓ Cargado':'Pendiente de cargar'));
+  if(files.length){
+    const f=latest(files);box.appendChild(el('p','',fileName(f)));box.appendChild(linkFile(f));
+  }
+  return box;
+}
+function belongs(f,t){return norm(fileType(f))===norm(t)}
+function exact(t){return state.archivos.filter(f=>belongs(f,t))}
+function namedHitos(type){
+  return state.archivos.filter(f=>{
+    const m=fileType(f).match(/^Evidencia Hito (\d+)\s*\|\s*(Mentoría|Asesoría comercial|Asesoría financiera)\s*\|\s*(.+)$/i);
+    return !!m && norm(m[2])===norm(type) && (type!=='Mentoría'||Number(m[1])>4);
+  });
+}
+function renderProgress(){
+  const mentor=qs('mentor-progress');mentor.replaceChildren();
+  const metas=['Línea Base','Plan de Trabajo Individual','Evidencia Hito 1','Evidencia Hito 2','Evidencia Hito 3','Evidencia Hito 4'];
+  const descriptions=['','','Mercado validado y propuesta de valor fortalecida','PMV validado y estrategia de salida al mercado definida','Modelo de negocio y estructura financiera definidos','Sostenibilidad e impacto fortalecidos'];
+  metas.forEach((name,i)=>{
+    const files=state.archivos.filter(f=>belongs(f,name)||norm(fileType(f)).startsWith(norm(name)+' | mentoria | '));
+    mentor.appendChild(docCard(name,files,descriptions[i]||'Entregable inicial'));
+  });
+  namedHitos('Mentoría').forEach(f=>mentor.appendChild(docCard(fileType(f).split('|')[2]?.trim()||'Hito adicional',[f],fileType(f).split('|').slice(0,2).join(' · '))));
+  for(const [type,id] of [['Asesoría comercial','commercial-progress'],['Asesoría financiera','financial-progress']]){
+    const node=qs(id);node.replaceChildren();
+    node.appendChild(docCard('Plan de Trabajo',exact('Plan de Trabajo | '+type),type));
+    const hitos=namedHitos(type);
+    if(!hitos.length)node.appendChild(docCard('Hito 1',[],'Sin evidencia asociada'));
+    else{
+      const groups=new Map();
+      for(const f of hitos){const label=fileType(f);const m=label.match(/^Evidencia Hito (\d+)\s*\|/i);const n=m?Number(m[1]):0;if(!groups.has(n))groups.set(n,[]);groups.get(n).push(f)}
+      for(const [n,files] of [...groups.entries()].sort((a,b)=>a[0]-b[0])){
+        const f=latest(files);node.appendChild(docCard(fileType(f).split('|')[2]?.trim()||'Hito '+n,files,'Hito '+n+' · '+type));
+      }
+    }
+  }
+}
+function bitaType(b){
+  const t=v(b,['TipoAcompanamiento','Tipo de acompañamiento','tipoAcompanamiento']);
+  const n=norm(t);return n.includes('financier')?types[2]:n.includes('comercial')?types[1]:types[0];
+}
+function bitaId(b){return v(b,['BitacoraID','BitácoraID','bitacoraId','ID'])}
+function bitaFiles(b){const bid=bitaId(b);return bid?state.archivos.filter(f=>v(f,['BitacoraID','BitácoraID','bitacoraId'])===bid):[]}
+function addDetail(parent,label,value){const field=el('div','field');field.append(el('strong','',label),document.createTextNode(value||'Sin información registrada'));parent.appendChild(field)}
+function renderBitas(){
+  const query=norm(qs('search-bitas').value),list=qs('bitas-list');list.replaceChildren();
+  const rows=state.bitacoras.filter(b=>!query||norm(JSON.stringify(b)).includes(query));
+  if(!rows.length){list.appendChild(el('p','empty','No hay bitácoras para mostrar.'));return}
+  rows.slice().reverse().forEach((b,i)=>{
+    const card=el('article','bita'),head=el('div','bita-head'),left=el('div');
+    const type=bitaType(b);
+    left.append(el('h3','','Bitácora · '+type),el('p','meta',formatDate(v(b,['Fecha de la sesión','FechaSesion','field_4']))+' · '+(v(b,['Nombre del mentor','Mentor','field_5'])||'Profesional no registrado')));
+    head.append(left,el('span','status ok','Registrada'));card.appendChild(head);
+    const fields=el('div','detail');
+    addDetail(fields,'Avances de la sesión',v(b,['Avances de la sesión','Avances','field_6']));
+    addDetail(fields,'Compromisos y próximos pasos',v(b,['Compromisos y próximos pasos','Compromisos','field_7']));
+    card.appendChild(fields);
+    const fs=bitaFiles(b);
+    if(fs.length){const area=el('div','', '');area.appendChild(el('p','meta',fs.length+' archivo(s) de la sesión'));
+      fs.forEach(f=>area.appendChild(linkFile(f,fileName(f)+' ↗')));card.appendChild(area)}
+    list.appendChild(card);
+  });
+}
+function fileCard(f){
+  const item=docCard(fileName(f),[f],fileType(f)||'Archivo');
+  item.appendChild(el('p','',formatDate(v(f,['FechaCarga','Created','Modified']))));
+  return item;
+}
+function renderFiles(){
+  const query=norm(qs('search-files').value),list=qs('files-list');list.replaceChildren();
+  const rows=state.archivos.filter(f=>!query||norm(fileName(f)+' '+fileType(f)).includes(query));
+  if(!rows.length){list.appendChild(el('p','empty','No hay documentos asociados.'));return}
+  rows.forEach(f=>list.appendChild(fileCard(f)));
+}
+function select(tab){
+  for(const name of ['resumen','bitacoras','archivos']){
+    const active=name===tab;
+    qs('pane-'+name).hidden=!active;
+    const btn=document.querySelector('.tab[data-tab="'+name+'"]');
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-current',active?'page':'false');
+  }
+}
+document.querySelectorAll('.tab[data-tab]').forEach(btn=>btn.addEventListener('click',()=>select(btn.dataset.tab)));
+qs('search-bitas').addEventListener('input',renderBitas);
+qs('search-files').addEventListener('input',renderFiles);
+qs('biblioteca').addEventListener('click',()=>{location.href='./biblioteca.html#acceso='+encodeURIComponent(token)});
+function error(message){const st=qs('state');st.textContent=message;st.classList.add('error')}
+async function load(){
+  if(!token){error('No encontramos el enlace de acceso de tu empresa. Solicita tu enlace individual al equipo de Visión Circular.');return}
+  if(!API||!/^https:\/\//.test(API)){error('El portal individual está preparado, pero aún no se ha configurado el servicio privado de consulta.');return}
+  try{
+    const response=await fetch(API+'/api/empresa',{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store'});
+    const body=await response.json();
+    if(!response.ok)throw Error(body.error||'No fue posible consultar los datos.');
+    if(!body.empresa||!Array.isArray(body.archivos)||!Array.isArray(body.bitacoras))throw Error('Respuesta de consulta incompleta.');
+    state={empresa:body.empresa,archivos:body.archivos.filter(attached),bitacoras:body.bitacoras};
+    qs('empresa-title').textContent='Mi progreso · '+state.empresa;
+    const hitoFiles=state.archivos.filter(f=>norm(fileType(f)).startsWith('evidencia hito'));
+    qs('stat-hitos').textContent=String(new Set(hitoFiles.map(f=>fileType(f).replace(/\s*\|[^|]*$/,''))).size);
+    qs('stat-files').textContent=String(state.archivos.length);
+    qs('stat-bitas').textContent=String(state.bitacoras.length);
+    qs('stat-plans').textContent=String(new Set(state.archivos.filter(f=>norm(fileType(f)).includes('plan de trabajo')).map(f=>fileType(f))).size);
+    renderProgress();renderBitas();renderFiles();
+    qs('workspace').hidden=false;
+    qs('state').hidden=true;
+  }catch(e){error(e.message||'No fue posible cargar el seguimiento.')}
+}
+load();
+})();
+</script>
+</body></html>
