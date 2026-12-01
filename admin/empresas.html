@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Enlaces de empresas · ADMIN Visión Circular</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{font-family:Poppins,Arial,sans-serif;margin:0;background:#f6f0e5;color:#171716}.header{padding:20px max(22px,calc((100vw - 1100px)/2));background:#fff;border-bottom:1px solid #e6dac8;display:flex;justify-content:space-between;gap:12px;align-items:center}.brand{font-weight:900;color:#055382}.header a{color:#055382;font-size:12px;font-weight:800}main{max-width:1140px;margin:auto;padding:28px 22px 80px}.hero{padding:26px 28px;border:1px solid #d7e5eb;background:linear-gradient(125deg,#fff,#eaf5fc);border-radius:20px}h1{margin:6px 0 9px;font-size:27px}p{color:#5d666c;line-height:1.6;font-size:13px}.card{background:#fff;border:1px solid #e3e8e8;padding:20px 22px;border-radius:18px;margin-top:17px}label{display:block;font-size:12px;font-weight:800;margin-bottom:8px}textarea{width:100%;min-height:110px;resize:vertical;padding:13px;border-radius:11px;border:1px solid #c8d8e1;font:12px/1.6 monospace}button{cursor:pointer;background:#055382;color:#fff;border:0;border-radius:10px;padding:10px 15px;font:800 12px Poppins,sans-serif}button:disabled{opacity:.42;cursor:not-allowed}.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf1f2;padding:13px 0;gap:13px}.row:last-child{border-bottom:0}.company{font-weight:900;font-size:14px}.hint{font-size:11px;color:#737d81}.err{color:#b43131;font-size:12px;white-space:pre-wrap}.warn{color:#805b00;background:#fff8e5;border:1px solid #efdfb5;padding:14px 16px;border-radius:13px;font-size:12px}.status{font-size:12px;color:#087654}code{overflow-wrap:anywhere}@media(max-width:600px){.header{padding:15px}.row{align-items:flex-start;flex-direction:column}button{width:100%}.hero{padding:20px}}</style></head>
+<body><div class="header"><div class="brand">Visión Circular · Administración</div><a href="./">← Volver al ADMIN</a></div>
+<main><div class="hero"><div style="font-size:11px;color:#055382;font-weight:900">PORTALES EMPRESARIALES</div><h1>Enlaces individuales de seguimiento</h1><p>Cada empresa recibe un enlace privado para consultar únicamente sus propios registros y la biblioteca. Los enlaces los firma el servicio privado; este panel solo facilita copiarlos.</p></div>
+<div class="card"><div class="warn">Los enlaces son credenciales de acceso. No deben publicarse en el repositorio, enviarse a otras empresas ni incluirse en archivos compartidos. Para revocarlos, rota la clave de firma del servicio.</div><p>Una vez activado el servicio, genera los enlaces desde <code>POST /admin/emitir</code> con la clave de administrador. Pega aquí la respuesta JSON. El contenido no se envía ni se guarda.</p><label for="json">Respuesta privada con los cinco enlaces</label><textarea id="json" spellcheck="false" placeholder='{"links":[{"empresa":"Plastiroad","slug":"plastiroad","url":"https://..."}]}'></textarea><div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button id="parse">Cargar enlaces para copiar</button><span id="status" aria-live="polite" class="status"></span></div><p id="error" class="err" role="alert"></p></div>
+<div class="card"><h2 style="font-size:17px;margin:0 0 5px">Empresas participantes</h2><div id="list"></div></div></main>
+<script>
+'use strict';
+const companies=[['plastiroad','Plastiroad'],['reusalo','Reusalo Tech 4.0'],['homeko','Homeko'],['sorter','Sórter'],['sweven','Sweven']];
+const entries=new Map();
+const qs=s=>document.querySelector(s);
+function populate(){
+  const list=qs('#list');list.replaceChildren();
+  companies.forEach(([slug,label])=>{
+    const div=document.createElement('div');div.className='row';
+    const name=document.createElement('div');name.className='company';name.textContent=label;
+    const button=document.createElement('button');button.textContent=entries.has(slug)?'Copiar enlace individual':'Enlace pendiente de activación';button.disabled=!entries.has(slug);
+    button.addEventListener('click',async()=>{
+      const url=entries.get(slug);if(!url)return;
+      try{await navigator.clipboard.writeText(url);qs('#status').textContent='Enlace privado de '+label+' copiado.'}
+      catch{qs('#status').textContent='No fue posible copiar desde este navegador; revisa los permisos del portapapeles.'}
+    });
+    div.append(name,button);list.appendChild(div);
+  });
+}
+qs('#parse').addEventListener('click',()=>{
+  qs('#error').textContent='';qs('#status').textContent='';entries.clear();
+  try{
+    const raw=JSON.parse(qs('#json').value),links=Array.isArray(raw.links)?raw.links:[];
+    if(links.length!==5)throw Error('Se necesitan exactamente cinco enlaces emitidos por el gateway.');
+    for(const item of links){
+      if(!companies.some(([slug])=>slug===item.slug))throw Error('Slug no reconocido.');
+      if(entries.has(item.slug))throw Error('Empresa duplicada.');
+      const url=new URL(item.url);
+      if(url.protocol!=='https:'||!url.hash.startsWith('#acceso='))throw Error('Formato de enlace inválido.');
+      if(!new URLSearchParams(url.hash.slice(1)).get('acceso'))throw Error('Falta token firmado.');
+      entries.set(item.slug,url.href);
+    }
+    if(entries.size!==5)throw Error('Faltan enlaces.');
+    qs('#json').value=''; // Evitar mantener el paquete de credenciales en pantalla.
+    qs('#status').textContent='Cinco enlaces verificados para copiar individualmente.';
+  }catch(err){entries.clear();qs('#error').textContent=err.message||'JSON inválido.'}
+  populate();
+});
+window.addEventListener('pagehide',()=>entries.clear());
+populate();
+</script></body></html>
