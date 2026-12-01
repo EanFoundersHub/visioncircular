@@ -839,6 +839,7 @@ function displayFileType(file){
   if(tipo.includes('evidencia hito 1') || name.includes('evidencia hito 1')) return 'Evidencia Hito 1';
   if(tipo.includes('evidencia hito 2') || name.includes('evidencia hito 2')) return 'Evidencia Hito 2';
   if(tipo.includes('evidencia hito 3') || name.includes('evidencia hito 3')) return 'Evidencia Hito 3';
+  if(tipo.includes('evidencia hito 4') || name.includes('evidencia hito 4')) return 'Evidencia Hito 4';
   if(name.includes('plan de trabajo individual') || name.includes('plan individual de trabajo') || name.includes('plan de acompanamiento') || name.includes('plan de trabajo') || /(^|\s|[_-])pti(\s|[_-]|\.|$)/i.test(name)) return 'Plan de Trabajo Individual';
   if(tipo.includes('archivo adicional') || tipo.includes('apoyo')) return 'Archivo adicional';
   return 'Archivo';
@@ -955,6 +956,7 @@ function render(){
     const hito1 = requiredFiles(c,'Evidencia Hito 1');
     const hito2 = requiredFiles(c,'Evidencia Hito 2');
     const hito3 = requiredFiles(c,'Evidencia Hito 3');
+    const hito4 = requiredFiles(c,'Evidencia Hito 4');
     const bcount = c.bitacoras.length;
     const recs = recordingsCount(c);
     return `
@@ -970,6 +972,7 @@ function render(){
             ${milestoneStatusCell(hito1,'Hito 1')}
             ${milestoneStatusCell(hito2,'Hito 2')}
             ${milestoneStatusCell(hito3,'Hito 3')}
+            ${milestoneStatusCell(hito4,'Hito 4')}
           </div>
         </td>
         <td data-label="Bitácoras">
@@ -1095,6 +1098,7 @@ function openCompany(id){
   const hito1 = requiredFiles(c,'Evidencia Hito 1');
   const hito2 = requiredFiles(c,'Evidencia Hito 2');
   const hito3 = requiredFiles(c,'Evidencia Hito 3');
+  const hito4 = requiredFiles(c,'Evidencia Hito 4');
   const html = `
     <div class="bitacora-preview">
       <div class="field">
@@ -1114,6 +1118,7 @@ function openCompany(id){
             ${milestoneStatusCell(hito1,'Hito 1')}
             ${milestoneStatusCell(hito2,'Hito 2')}
             ${milestoneStatusCell(hito3,'Hito 3')}
+            ${milestoneStatusCell(hito4,'Hito 4')}
           </div>
         </div>
       </div>
