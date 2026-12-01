@@ -852,25 +852,55 @@ function requiredFiles(company, type){
     const name = norm(v(f,['NombreArchivo','Title','{Name}']));
     const hay = `${tipo} ${name}`;
 
+    // Mantener exclusivos de Mentoría los cuatro hitos institucionales.
+    if(wanted.startsWith('evidencia hito ')){
+      return tipo === wanted || tipo.startsWith(wanted + ' | mentoria | ');
+    }
     if(tipo === wanted || tipo.includes(wanted)) return true;
+    // Un Plan de Trabajo de asesoría no es el Plan de Trabajo Individual de Mentoría.
+    if(tipo.startsWith('plan de trabajo | ')) return false;
 
     if(wanted === 'linea base'){
       return hay.includes('linea base');
     }
-
     if(wanted === 'plan de trabajo individual'){
       return hay.includes('plan de trabajo individual')
         || hay.includes('plan individual de trabajo')
         || hay.includes('plan de trabajo')
         || /(^|\s|[_-])pti(\s|[_-]|\.|$)/i.test(hay);
     }
-
-    if(wanted.startsWith('evidencia hito ')){
-      return hay.includes(wanted);
-    }
-
     return false;
   });
+}
+function advisorPlanFiles(company, modalidad){
+  const wanted=norm('Plan de Trabajo | '+modalidad);
+  return (company.archivos||[]).filter(f => isAssociated(f) && norm(fileType(f)) === wanted);
+}
+function namedMilestoneFiles(company,modalidad){
+  const wanted=norm(modalidad);
+  return (company.archivos||[]).filter(f=>{
+    if(!isAssociated(f)) return false;
+    const match=fileType(f).match(/^Evidencia Hito (\\d+)\\s*\\|\\s*(Mentoría|Asesoría comercial|Asesoría financiera)\\s*\\|\\s*(.+)$/i);
+    return match && norm(match[2]) === wanted && (wanted!=='mentoria'||Number(match[1])>=5);
+  });
+}
+function namedMilestoneStatuses(company,modalidad){
+  const files=namedMilestoneFiles(company,modalidad);
+  if(!files.length) return '<div class="doc-caption">Sin hitos personalizados cargados</div>';
+  const byNumber=new Map();
+  files.forEach(file=>{
+    const m=fileType(file).match(/^Evidencia Hito (\\d+)\\s*\\|\\s*[^|]+\\|\\s*(.+)$/i);
+    if(!m)return;
+    const n=Number(m[1]);
+    if(!byNumber.has(n))byNumber.set(n,[]);
+    byNumber.get(n).push(file);
+  });
+  return '<div class="hitos-cell">'+[...byNumber.entries()].sort((a,b)=>a[0]-b[0]).map(([n,group])=>{
+    const latest=latestFile(group);
+    const match=fileType(latest).match(/^Evidencia Hito \\d+\\s*\\|\\s*[^|]+\\|\\s*(.+)$/i);
+    const name=match?match[1].trim():'';
+    return milestoneStatusCell(group,'Hito '+n+': '+name);
+  }).join('')+'</div>';
 }
 function milestoneStatusCell(files, label){
   if(!files.length) return `<div class="hito-status"><span class="pill pending">● ${esc(label)}</span><div class="doc-caption">Pendiente</div></div>`;
@@ -1121,6 +1151,28 @@ function openCompany(id){
             ${milestoneStatusCell(hito4,'Hito 4')}
           </div>
         </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Otros hitos de Mentoría</div>
+        <div class="field-value">${namedMilestoneStatuses(c,'Mentoría')}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Asesoría comercial · Plan de Trabajo</div>
+        <div class="field-value">${statusCell(advisorPlanFiles(c,'Asesoría comercial'),'Plan de Trabajo Comercial')}</div>
+        <div class="file-list">${fileRows(advisorPlanFiles(c,'Asesoría comercial'))}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Asesoría comercial · Hitos con nombre</div>
+        <div class="field-value">${namedMilestoneStatuses(c,'Asesoría comercial')}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Asesoría financiera · Plan de Trabajo</div>
+        <div class="field-value">${statusCell(advisorPlanFiles(c,'Asesoría financiera'),'Plan de Trabajo Financiero')}</div>
+        <div class="file-list">${fileRows(advisorPlanFiles(c,'Asesoría financiera'))}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Asesoría financiera · Hitos con nombre</div>
+        <div class="field-value">${namedMilestoneStatuses(c,'Asesoría financiera')}</div>
       </div>
       <div class="field">
         <div class="field-label">Bitácoras</div>
