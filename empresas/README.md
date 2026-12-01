@@ -15,6 +15,8 @@ Los HTML y el Worker están versionados en GitHub, pero **los enlaces no deben c
 
 El endpoint actual de Power Automate que usa el ADMIN es una URL firmada de invocación; por sí sola, **no comprueba quién puede consultar cada empresa**. Esa URL y su firma nunca deben incluirse en el nuevo portal de empresas ni usarse directamente desde el navegador de las empresas.
 
+**Bloqueador de privacidad de la infraestructura existente:** el HTML actual del ADMIN ya incorpora esa URL firmada en código del repositorio. Por tanto, aunque este nuevo portal valide enlaces firmados, **no es posible afirmar que los datos de las empresas estén aislados de forma integral** mientras la URL antigua siga disponible y acepte peticiones con un `empresaId` libre. Antes de compartir enlaces externos hay que **revocar o proteger esa invocación**, reubicar la credencial en el backend y actualizar las pantallas existentes (ADMIN y mentores) para acceder mediante una ruta autenticada. Esta migración no está realizada en este cambio y requiere coordinación con Power Automate/SharePoint.
+
 ## Activación segura
 
 1. Publicar las páginas HTML en el mismo sitio actual donde se sirven los archivos del repositorio (por ejemplo, GitHub Pages o el hosting existente). Verificar la URL real `https://<dominio>/.../empresas/`.
