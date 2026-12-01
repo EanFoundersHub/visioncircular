@@ -2096,6 +2096,13 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .vc-required-docs-title{margin:4px 0 4px;font-size:21px;line-height:1.15;color:var(--fh-black)}
   .vc-required-docs-sub{margin:0;color:var(--fh-muted);font-size:13px;line-height:1.45}
   .vc-required-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .vc-mentor-deliverables{margin:18px 0 22px}
+  .vc-milestone-description{color:var(--fh-charcoal);font-size:12px;line-height:1.45;font-weight:600;margin-bottom:9px}
+  .vc-milestone-docs .vc-required-card{grid-template-columns:44px minmax(0,1fr);align-items:start}
+  .vc-milestone-docs .vc-required-action{grid-column:2;justify-self:start;white-space:normal}
+  .vc-advisor-deliverables{padding:16px 20px;margin:18px 0;border:1px solid rgba(105,166,216,.16);border-radius:16px;background:#fff}
+  .vc-advisor-deliverables h3{font-size:16px;margin:0 0 5px;font-weight:900;color:var(--fh-teal-dark)}
+  .vc-advisor-deliverables p{font-size:12.5px;margin:0;color:var(--fh-charcoal);line-height:1.5}
   .vc-required-card{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;padding:17px 18px;background:#fff;border:1.5px solid rgba(105,166,216,.18);border-radius:18px;min-height:108px;transition:.2s ease}
   .vc-required-card.is-complete{border-color:rgba(0,150,105,.28);background:linear-gradient(135deg,#fff,rgba(173,206,87,.09))}
   .vc-required-check{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:1000;font-size:20px;background:rgba(255,208,0,.16);color:#886d00;border:1px solid rgba(255,208,0,.25)}
@@ -2136,7 +2143,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .vc-upload-frame-note{font-size:11.5px;color:var(--fh-muted);max-width:560px;line-height:1.35}
   .vc-upload-frame-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.vc-upload-frame-btn{appearance:none;border:0;border-radius:11px;padding:10px 14px;font-weight:900;font-size:12px;cursor:pointer}.vc-upload-frame-btn.primary{background:var(--fh-gold, #009669);color:#fff}.vc-upload-frame-btn.secondary{background:#edf2f3;color:var(--fh-black, #1F3464)}
   .vc-query-highlight{animation:vcQueryPulse 1.1s ease 2}@keyframes vcQueryPulse{50%{box-shadow:0 0 0 7px rgba(173,206,87,.24)}}
-  @media(max-width:760px){.vc-required-grid{grid-template-columns:1fr}.vc-required-card{grid-template-columns:auto 1fr}.vc-required-action{grid-column:1/-1;width:100%}.vc-reminder-actions{flex-direction:column-reverse}.vc-reminder-btn{width:100%}.vc-upload-frame-shell{width:100%;height:94vh;border-radius:18px}.vc-upload-frame-foot{align-items:stretch;flex-direction:column}.vc-upload-frame-actions{justify-content:stretch}.vc-upload-frame-btn{flex:1}}
+  @media(max-width:760px){.vc-required-grid{grid-template-columns:1fr}.vc-required-card{grid-template-columns:auto 1fr}.vc-required-action{grid-column:1/-1;width:100%}.vc-milestone-docs .vc-required-action{grid-column:1/-1;justify-self:stretch}.vc-reminder-actions{flex-direction:column-reverse}.vc-reminder-btn{width:100%}.vc-upload-frame-shell{width:100%;height:94vh;border-radius:18px}.vc-upload-frame-foot{align-items:stretch;flex-direction:column}.vc-upload-frame-actions{justify-content:stretch}.vc-upload-frame-btn{flex:1}}
 </style>
 
 </head>
@@ -2279,55 +2286,6 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
     </div>
 
 
-      <section class="vc-required-docs" id="vc-required-docs" aria-label="Documentos requeridos del acompañamiento">
-        <div class="vc-required-docs-head">
-          <div>
-            <div class="vc-required-docs-kicker">Inicio del acompañamiento</div>
-            <h3 class="vc-required-docs-title">Entregables iniciales del acompañamiento</h3>
-            <p class="vc-required-docs-sub">Carga la Línea Base y el Plan de Trabajo Individual una sola vez por empresa. Al cargar, se abrirá Microsoft OneDrive en una nueva pestaña; después regresa aquí para verificar y asociar el archivo.</p>
-          </div>
-        </div>
-        <div class="vc-required-grid">
-          <article class="vc-required-card" id="vc-required-linea">
-            <div class="vc-required-check" id="vc-required-linea-check">1</div>
-            <div><div class="vc-required-name">Línea Base</div><div class="vc-required-status" id="vc-required-linea-status">Pendiente de cargar</div></div>
-            <button type="button" class="vc-required-action" id="vc-required-linea-btn">Cargar Línea Base</button>
-          </article>
-          <article class="vc-required-card" id="vc-required-plan">
-            <div class="vc-required-check" id="vc-required-plan-check">2</div>
-            <div><div class="vc-required-name">Plan de Trabajo Individual</div><div class="vc-required-status" id="vc-required-plan-status">Pendiente de cargar</div></div>
-            <button type="button" class="vc-required-action" id="vc-required-plan-btn">Cargar Plan de Trabajo Individual</button>
-          </article>
-        </div>
-      </section>
-
-      <section class="vc-required-docs vc-milestone-docs" id="vc-milestone-docs" aria-label="Evidencias de hitos del acompañamiento">
-        <div class="vc-required-docs-head">
-          <div>
-            <div class="vc-required-docs-kicker">Seguimiento del acompañamiento</div>
-            <h3 class="vc-required-docs-title">Evidencias de hitos</h3>
-            <p class="vc-required-docs-sub">Carga los documentos que evidencian el cumplimiento de cada hito. Cada evidencia se asocia directamente a esta empresa y puede reemplazarse cuando sea necesario.</p>
-          </div>
-        </div>
-        <div class="vc-required-grid">
-          <article class="vc-required-card" id="vc-milestone-hito1">
-            <div class="vc-required-check" id="vc-milestone-hito1-check">1</div>
-            <div><div class="vc-required-name">Evidencia Hito 1</div><div class="vc-required-status" id="vc-milestone-hito1-status">Pendiente de cargar</div></div>
-            <button type="button" class="vc-required-action" id="vc-milestone-hito1-btn">Cargar Evidencia Hito 1</button>
-          </article>
-          <article class="vc-required-card" id="vc-milestone-hito2">
-            <div class="vc-required-check" id="vc-milestone-hito2-check">2</div>
-            <div><div class="vc-required-name">Evidencia Hito 2</div><div class="vc-required-status" id="vc-milestone-hito2-status">Pendiente de cargar</div></div>
-            <button type="button" class="vc-required-action" id="vc-milestone-hito2-btn">Cargar Evidencia Hito 2</button>
-          </article>
-          <article class="vc-required-card" id="vc-milestone-hito3">
-            <div class="vc-required-check" id="vc-milestone-hito3-check">3</div>
-            <div><div class="vc-required-name">Evidencia Hito 3</div><div class="vc-required-status" id="vc-milestone-hito3-status">Pendiente de cargar</div></div>
-            <button type="button" class="vc-required-action" id="vc-milestone-hito3-btn">Cargar Evidencia Hito 3</button>
-          </article>
-        </div>
-      </section>
-
     <div class="fh-maintabs">
       <button class="fh-maintab active" data-pane="prediag" onclick="switchMainTab('prediag')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -2358,6 +2316,65 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
 
     <div id="pane-bitas" style="display:none;">
       <div class="vc-bita-type-tabs" id="vc-bita-type-tabs" role="tablist" aria-label="Tipo de acompañamiento"></div>
+      <div id="vc-mentor-deliverables" class="vc-mentor-deliverables" aria-label="Entregables de Mentoría">
+        <section class="vc-required-docs" id="vc-required-docs" aria-label="Documentos requeridos del acompañamiento">
+                <div class="vc-required-docs-head">
+                  <div>
+                    <div class="vc-required-docs-kicker">Inicio de la mentoría</div>
+                    <h3 class="vc-required-docs-title">Entregables iniciales de Mentoría</h3>
+                    <p class="vc-required-docs-sub">Estos documentos corresponden exclusivamente a Mentoría. Carga la Línea Base y el Plan de Trabajo Individual para esta empresa. Se abrirá OneDrive en otra pestaña para que verifiques y asocies cada archivo.</p>
+                  </div>
+                </div>
+                <div class="vc-required-grid">
+                  <article class="vc-required-card" id="vc-required-linea">
+                    <div class="vc-required-check" id="vc-required-linea-check">1</div>
+                    <div><div class="vc-required-name">Línea Base</div><div class="vc-required-status" id="vc-required-linea-status">Pendiente de cargar</div></div>
+                    <button type="button" class="vc-required-action" id="vc-required-linea-btn">Cargar Línea Base</button>
+                  </article>
+                  <article class="vc-required-card" id="vc-required-plan">
+                    <div class="vc-required-check" id="vc-required-plan-check">2</div>
+                    <div><div class="vc-required-name">Plan de Trabajo Individual</div><div class="vc-required-status" id="vc-required-plan-status">Pendiente de cargar</div></div>
+                    <button type="button" class="vc-required-action" id="vc-required-plan-btn">Cargar Plan de Trabajo Individual</button>
+                  </article>
+                </div>
+              </section>
+        
+              <section class="vc-required-docs vc-milestone-docs" id="vc-milestone-docs" aria-label="Evidencias de hitos del acompañamiento">
+                <div class="vc-required-docs-head">
+                  <div>
+                    <div class="vc-required-docs-kicker">Resultados de la mentoría</div>
+                    <h3 class="vc-required-docs-title">Evidencias de hitos</h3>
+                    <p class="vc-required-docs-sub">Carga una evidencia documental para cada hito de Mentoría. Cada documento queda asociado a esta empresa y puede reemplazarse sin crear bitácoras ficticias.</p>
+                  </div>
+                </div>
+                <div class="vc-required-grid">
+                  <article class="vc-required-card" id="vc-milestone-hito1">
+                    <div class="vc-required-check" id="vc-milestone-hito1-check">1</div>
+                    <div><div class="vc-required-name">Evidencia Hito 1</div><div class="vc-milestone-description">Mercado validado y propuesta de valor fortalecida.</div><div class="vc-required-status" id="vc-milestone-hito1-status">Pendiente de cargar</div></div>
+                    <button type="button" class="vc-required-action" id="vc-milestone-hito1-btn">Cargar Evidencia Hito 1</button>
+                  </article>
+                  <article class="vc-required-card" id="vc-milestone-hito2">
+                    <div class="vc-required-check" id="vc-milestone-hito2-check">2</div>
+                    <div><div class="vc-required-name">Evidencia Hito 2</div><div class="vc-milestone-description">PMV validado y estrategia de salida al mercado definida.</div><div class="vc-required-status" id="vc-milestone-hito2-status">Pendiente de cargar</div></div>
+                    <button type="button" class="vc-required-action" id="vc-milestone-hito2-btn">Cargar Evidencia Hito 2</button>
+                  </article>
+                  <article class="vc-required-card" id="vc-milestone-hito3">
+                    <div class="vc-required-check" id="vc-milestone-hito3-check">3</div>
+                    <div><div class="vc-required-name">Evidencia Hito 3</div><div class="vc-milestone-description">Diseño del modelo de negocio y estructura financiera definidos.</div><div class="vc-required-status" id="vc-milestone-hito3-status">Pendiente de cargar</div></div>
+                    <button type="button" class="vc-required-action" id="vc-milestone-hito3-btn">Cargar Evidencia Hito 3</button>
+                  </article>
+                  <article class="vc-required-card" id="vc-milestone-hito4">
+                    <div class="vc-required-check" id="vc-milestone-hito4-check">4</div>
+                    <div><div class="vc-required-name">Evidencia Hito 4</div><div class="vc-milestone-description">Estrategia de sostenibilidad y narrativa de impacto fortalecidas.</div><div class="vc-required-status" id="vc-milestone-hito4-status">Pendiente de cargar</div></div>
+                    <button type="button" class="vc-required-action" id="vc-milestone-hito4-btn">Cargar Evidencia Hito 4</button>
+                  </article>
+                </div>
+              </section>
+      </div>
+      <section id="vc-advisor-deliverables" class="vc-advisor-deliverables" aria-label="Documentos de asesoría" style="display:none">
+        <h3 id="vc-advisor-deliverables-title">Entregables de asesoría</h3>
+        <p id="vc-advisor-deliverables-explanation">Los documentos de soporte se cargan en la bitácora correspondiente usando «Añadir archivo de apoyo».</p>
+      </section>
       <div class="fh-bita-tabs" id="bita-tabs"></div>
       <div id="bita-content"></div>
     </div>
@@ -2841,9 +2858,7 @@ queryForm.addEventListener('submit', async (event) => {
     renderDashboard();
     setQueryStatus(`${data.bitacoras.length} bitácora(s) · ${data.archivos.length} archivo(s) asociado(s).`);
     toast('Información de Visión Circular cargada correctamente');
-    if (!requiredDocsComplete() && typeof window.vcShowRequiredReminder === 'function') {
-      setTimeout(() => window.vcShowRequiredReminder(), 420);
-    }
+    // Los documentos de mentoría se consultan en Bitácoras > Mentoría, no en la vista general.
   } catch (err) {
     console.error(err);
     setQueryStatus(err.message, true);
@@ -3235,7 +3250,8 @@ const VC_REQUIRED_DOCS = [
 const VC_MILESTONE_DOCS = [
   { key: 'hito1', type: 'Evidencia Hito 1', label: 'Evidencia Hito 1' },
   { key: 'hito2', type: 'Evidencia Hito 2', label: 'Evidencia Hito 2' },
-  { key: 'hito3', type: 'Evidencia Hito 3', label: 'Evidencia Hito 3' }
+  { key: 'hito3', type: 'Evidencia Hito 3', label: 'Evidencia Hito 3' },
+  { key: 'hito4', type: 'Evidencia Hito 4', label: 'Evidencia Hito 4' }
 ];
 
 function findMilestoneEvidenceFiles(type) {
@@ -3376,6 +3392,9 @@ function renderRequiredDocs() {
 
 function goToRequiredDocs() {
   if (!data?.empresaId) return;
+  activeBitaType = 'Mentoría';
+  renderBitacoras();
+  switchMainTab('bitas');
   setTimeout(() => {
     const box = document.getElementById('vc-required-docs');
     if (!box) return;
@@ -3398,6 +3417,21 @@ function renderBitacoras() {
 
   const typeOptions = ['Mentoría', 'Asesoría comercial', 'Asesoría financiera'];
   if (!typeOptions.includes(activeBitaType)) activeBitaType = 'Mentoría';
+  const mentorDeliverables = document.getElementById('vc-mentor-deliverables');
+  const advisorDeliverables = document.getElementById('vc-advisor-deliverables');
+  const isMentoria = activeBitaType === 'Mentoría';
+  if (mentorDeliverables) {
+    mentorDeliverables.style.display = isMentoria ? '' : 'none';
+    mentorDeliverables.setAttribute('aria-hidden', String(!isMentoria));
+  }
+  if (advisorDeliverables) {
+    advisorDeliverables.style.display = isMentoria ? 'none' : '';
+    advisorDeliverables.setAttribute('aria-hidden', String(isMentoria));
+    const title = document.getElementById('vc-advisor-deliverables-title');
+    const explanation = document.getElementById('vc-advisor-deliverables-explanation');
+    if (title) title.textContent = 'Entregables de ' + activeBitaType.toLowerCase();
+    if (explanation) explanation.textContent = 'Los soportes de ' + activeBitaType.toLowerCase() + ' se adjuntan a sus respectivas bitácoras mediante «Añadir archivo de apoyo». No se mezclan con los entregables de Mentoría.';
+  }
 
   const counts = {
     'Mentoría': data.bitacoras.filter(row => getBitacoraType(row) === 'Mentoría').length,
@@ -3857,8 +3891,8 @@ function resetView() {
   <section class="vc-reminder" role="dialog" aria-modal="true" aria-labelledby="vc-required-reminder-title">
     <div class="vc-reminder-top">
       <div class="vc-reminder-kicker">Visión Circular · Importante</div>
-      <h2 id="vc-required-reminder-title">Entregables iniciales del acompañamiento</h2>
-      <p><strong>Estimado Mentor,</strong> te pedimos que cargues la <strong>Línea Base</strong> y el <strong>Plan de Trabajo Individual</strong> antes del <strong>miércoles 23 de septiembre</strong>.</p>
+      <h2 id="vc-required-reminder-title">Entregables iniciales de Mentoría</h2>
+      <p><strong>Estimado mentor:</strong> los documentos <strong>Línea Base</strong> y <strong>Plan de Trabajo Individual</strong> están en <strong>Bitácoras → Mentoría</strong>.</p>
     </div>
     <div class="vc-reminder-docs">
       <div class="vc-reminder-doc"><span>1</span>Línea Base</div>
@@ -4336,7 +4370,7 @@ function resetView() {
     f.compromisos.required = !required;
     if (modalEyebrowEl) {
       modalEyebrowEl.textContent = required
-        ? 'Visión Circular · Entregable inicial'
+        ? 'Visión Circular · Entregable de mentoría'
         : (selectedTipoAcompanamiento ? `Visión Circular · ${selectedTipoAcompanamiento}` : 'Visión Circular · Bitácora');
     }
     if (titleEl) titleEl.textContent = required
@@ -4499,7 +4533,7 @@ function resetView() {
       data.cedula = refreshed.cedula || payload.cedula;
       data.empresaConsulta = refreshed.empresa || data.empresaConsulta;
       renderDashboard();
-      if (!isRequiredDocMode()) switchMainTab('bitas');
+      switchMainTab('bitas');
       setQueryStatus(`${data.bitacoras.length} bitácora(s) · ${data.archivos.length} archivo(s) asociado(s).`);
     } catch(err) { console.warn('Se guardó correctamente, pero el refresco automático falló.',err); }
   }
