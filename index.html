@@ -2383,13 +2383,6 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
                   </article>
                 </div>
               </section>
-        <section class="vc-required-docs vc-named-hitos" aria-label="Hitos adicionales de mentoría">
-          <div class="vc-required-docs-kicker">Hitos adicionales</div>
-          <h3 class="vc-required-docs-title">Registrar otros hitos de Mentoría</h3>
-          <p class="vc-hito-helper">Puedes añadir más hitos además de los cuatro establecidos. Cada hito adicional debe tener nombre antes de asociar su evidencia.</p>
-          <div class="vc-named-hito-list" id="vc-mentor-named-hitos"></div>
-          <button type="button" class="vc-add-hito" id="vc-mentor-add-hito">+ Agregar otro hito</button>
-        </section>
       </div>
       <section id="vc-advisor-deliverables" class="vc-advisor-deliverables" aria-label="Documentos de asesoría" style="display:none">
         <div class="vc-required-docs-kicker">Documentación del acompañamiento</div>
@@ -3450,7 +3443,7 @@ const VC_HITO_TYPES = ['Mentoría','Asesoría comercial','Asesoría financiera']
 function vcNamedHitoPrefix(number){ return 'Evidencia Hito ' + number; }
 function vcNamedHitoFileData(file){
   const tipo = String(vcArchivoValue(file, ['TipoArchivo','tipoArchivo']) || '');
-  const match = tipo.match(/^Evidencia Hito (\\d+)\\s*\\|\\s*(Mentoría|Asesoría comercial|Asesoría financiera)\\s*\\|\\s*(.+)$/i);
+  const match = tipo.match(/^Evidencia Hito (\d+)\s*\|\s*(Mentoría|Asesoría comercial|Asesoría financiera)\s*\|\s*(.+)$/i);
   if (!match || !VC_HITO_TYPES.some(t => norm(t) === norm(match[2]))) return null;
   return { number:Number(match[1]), modalidad:VC_HITO_TYPES.find(t=>norm(t)===norm(match[2])), name:match[3].trim() };
 }
@@ -3529,7 +3522,7 @@ function vcRenderNamedHitos(type){
     btn.type='button';btn.className='vc-required-action';
     btn.textContent=saved.length?'Reemplazar evidencia':'Cargar evidencia del hito';
     btn.addEventListener('click',()=>{
-      const name=input.value.trim().replace(/\\|/g,'-').replace(/\\s+/g,' ');
+      const name=input.value.trim().replace(/\|/g,'-').replace(/\s+/g,' ');
       if(!name){input.setCustomValidity('El nombre del hito es obligatorio.');input.reportValidity();input.focus();return;}
       input.setCustomValidity('');
       input.value=name;
@@ -3601,8 +3594,9 @@ function renderBitacoras() {
     if (explanation) explanation.textContent = 'Carga el Plan de Trabajo y los hitos de esta modalidad. Los documentos se asocian a la empresa sin generar una bitácora ficticia.';
   }
 
-  if(isMentoria) vcRenderNamedHitos('Mentoría');
-  else {
+  // Mentoría usa los cuatro hitos institucionales ya nombrados.
+  // Solo las asesorías permiten crear hitos cuyo nombre debe ingresar el usuario.
+  if (!isMentoria) {
     vcRenderAdvisorPlan(activeBitaType);
     vcRenderNamedHitos(activeBitaType);
   }
@@ -4623,14 +4617,19 @@ function resetView() {
   function openRequiredDocModal(docType, docModalidad='Mentoría', nombreHito='') {
     const currentCedula = (typeof getCurrentCedula === 'function' ? getCurrentCedula() : '') || (typeof data !== 'undefined' && data?.cedula ? data.cedula : '');
     if (!currentCedula || !data?.empresaId) { if(typeof toast==='function') toast('Primero selecciona una empresa.', true); return; }
-    existingSessionNum = null;
-    setModalMode('required-doc', docType);
-    documentHitoName=String(nombreHito||'').trim();
-    setTipoAcompanamiento(docModalidad);
-    if(/^Evidencia Hito \\d+\\s*\\|/.test(docType) && !documentHitoName) {
+    // Los cuatro hitos de Mentoría ya tienen nombre: nunca exigir otro.
+    // Los hitos personalizados de asesorías sí requieren nombre.
+    const esAsesoria = docModalidad === 'Asesoría comercial' || docModalidad === 'Asesoría financiera';
+    const esHitoPersonalizado = String(docType).startsWith('Evidencia Hito ');
+    const nombreValidado = String(nombreHito || '').trim();
+    if (esAsesoria && esHitoPersonalizado && !nombreValidado) {
       toast('Debes escribir el nombre del hito antes de cargarlo.',true);
       return;
     }
+    existingSessionNum = null;
+    setModalMode('required-doc', docType);
+    documentHitoName=nombreValidado;
+    setTipoAcompanamiento(docModalidad);
     f.cedula.value = String(currentCedula);
     f.nombre.value = String(findPrediagValue(['Nombre completo de quien diligencia el formulario']) || '—');
     f.empresa.value = String(data?.empresaConsulta || '—');
