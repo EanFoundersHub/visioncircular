@@ -45,7 +45,7 @@ para trazabilidad, no una autenticación.
 
 ```text
 VC_CARGAS/
-  Construye Visión Circular/
+  <Nombre oficial de la iniciativa>/
     Mentoría/
       Línea Base/
       Plan de Trabajo Individual/
@@ -60,6 +60,8 @@ VC_CARGAS/
       Hitos/Hito NN - <nombre autorizado>/
       Bitácoras/AAAA-MM-DD - Sesión N - <BitacoraID>/Archivos de apoyo/
 ```
+
+Resolver el primer nivel con el nombre oficial asociado a `empresaId`. Por ejemplo, los archivos de Plasti-Road van a `VC_CARGAS/Plasti-Road/`. Si dos iniciativas tienen el mismo nombre normalizado, añadir su ID a la carpeta para evitar cruces.
 
 La interfaz de mentores modela Línea Base, Plan de Trabajo Individual y cuatro
 hitos fijos de Mentoría; hitos 5 en adelante se nombran en el aplicativo. Las
@@ -82,8 +84,10 @@ de `requestId` ofrece el punto de control para la idempotencia; el flujo aún de
 consultar y escribir esos campos, junto con los existentes, antes de crear otro
 archivo al reintentar.
 
-El Worker implementa la validación de formato, contexto e idempotencia del
-contrato sin requerir autenticación del cargador. El flujo «VC - Carga directa de
+El Worker valida el formato y la estructura del contexto, envía la clave de
+idempotencia y comprueba la confirmación del flujo. La pertenencia real de la
+bitácora y la escritura idempotente se deben comprobar en el flujo. Un contexto
+coherente no identifica al cargador ni demuestra que pueda escribir en esa sesión. El flujo «VC - Carga directa de
 archivos de apoyo - Pruebas» todavía tiene acciones que apuntan a rutas de
 Swisscontact y usa un esquema que no coincide con este Worker. Debe migrarse a
 OneDrive `VC_CARGAS`, validar el contexto con las fuentes autorizadas del
