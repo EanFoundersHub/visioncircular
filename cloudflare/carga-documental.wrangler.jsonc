@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vision-circular-carga-documental",
+  "main": "carga-documental-worker.js",
+  "compatibility_date": "2026-11-06",
+  "workers_dev": true,
+  "vars": {
+    "VC_UPLOAD_ORIGIN": "https://eanfoundershub.github.io"
+  },
+  "secrets": {
+    "required": ["VC_DOCUMENT_UPLOAD_FLOW_URL"]
+  }
+}

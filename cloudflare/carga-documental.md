@@ -3,33 +3,28 @@
 ## Contrato del Worker
 
 `POST /api/documentos` recibe PDF, DOCX, XLSX o XLS de hasta 8 MiB. El navegador
-envía `requestId` (UUID), `fileName` y `contentBase64`; no puede indicar una ruta
-de OneDrive. El Worker valida una autorización firmada de corta duración y
-agrega al pedido su `sub`, `empresaId`, `tipoAcompanamiento`, `tipoArchivo`,
-`bitacoraId` y, para hitos personalizados, `nombreHito`.
+envía `requestId` (UUID), `fileName`, `contentBase64`, `cargadoPor` y el contexto
+de la tarjeta. El Worker no exige sesión firmada ni toma `cargadoPor` como
+identidad: ese campo sirve únicamente para trazabilidad, siguiendo el patrón de
+Swisscontact. El navegador nunca puede indicar una ruta de OneDrive.
 
-La firma HMAC-SHA-256 cubre `base64url(JSON)`. Claims obligatorios:
-
-- `scope: "vc:documento:cargar"`
-- `sub`: identidad estable emitida por el mecanismo institucional de autenticación
-- `exp`: entero Unix, posterior al momento actual y no más de 15 minutos en el futuro
-- `empresaId`: entero positivo autorizado por el emisor
-- `tipoAcompanamiento`: `Mentoría`, `Asesoría comercial` o `Asesoría financiera`
-- `tipoArchivo`: la tarjeta autorizada del aplicativo
-- `bitacoraId`: positivo para `Archivo de apoyo`; `null` para planes, Línea Base e hitos
-- `nombreHito`: nombre exacto para hitos personalizados; `null` en otros entregables
-
-El emisor debe autenticar al mentor y verificar su asignación a la empresa y, para
-archivos de sesión, la pertenencia del `BitacoraID` a esa empresa. Ni el selector
-de empresa ni un correo ingresado en el formulario son prueba de identidad.
+El flujo debe comprobar que `empresaId` y `tipoAcompanamiento` correspondan a
+registros reales del aplicativo. Si `bitacoraId` está presente, debe verificar
+que esa bitácora pertenece a la empresa y modalidad recibidas. Para Línea Base,
+planes e hitos, `bitacoraId` debe ser `null`; nunca se debe inventar una sesión.
+La carga no requiere iniciar sesión ni validar quién escribió el nombre del
+cargador. La validación de origen de navegador es CORS, no autenticación.
 
 ## Respuesta e idempotencia
 
-El Worker envía el mismo `requestId` como `Idempotency-Key` al flujo y exige que
-éste confirme el archivo definitivo y el registro asociado. Devuelve `201` para
+El Worker envía `requestId` como `Idempotency-Key` al flujo y exige que éste
+confirme el archivo definitivo, el registro asociado y el nombre de trazabilidad.
+Devuelve `201` para
 una creación y `200` para una repetición ya completada. La respuesta incluye
-`verified`, `associated`, `requestId`, `fileId`, `filePath` y el contexto firmado:
-`empresaId`, `bitacoraId`, `tipoArchivo`, `tipoAcompanamiento` y `nombreHito`.
+`verified`, `associated`, `requestId`, `fileId`, `filePath` y el contexto de la
+tarjeta recibido:
+`empresaId`, `bitacoraId`, `tipoArchivo`, `tipoAcompanamiento`, `nombreHito` y
+`cargadoPor`.
 Una respuesta del flujo con otro contexto, sin ruta o sin ID confirmado se trata
 como fallo (`502`) y puede reintentarse con el mismo `requestId`.
 
@@ -44,7 +39,9 @@ archivos cuya asociación haga el flujo directo.
 
 Raíz existente comprobada: `Mis archivos/VC_CARGAS` (actualmente vacía). El
 Worker nunca recibe rutas. El flujo debe resolver iniciativa, modalidad, tarjeta,
-nombre visible y ruta a partir de registros autorizados y claims firmados.
+nombre visible y ruta a partir de los registros del aplicativo, sin confiar en
+una ruta enviada por el navegador. El nombre de quien carga es un dato declarativo
+para trazabilidad, no una autenticación.
 
 ```text
 VC_CARGAS/
@@ -73,24 +70,29 @@ bitácora existente. Una etiqueta ordinal de sesión nunca sustituye el ID.
 La fila de `VC Archivos` debe guardar los campos que lee el aplicativo, como
 `empresaId`, `BitacoraID` (nulo en entregables empresariales), `TipoArchivo`,
 `TipoAcompanamiento`, `NombreArchivo`, `IdentificadorArchivo`, `RutaArchivo`,
-`FechaCarga`, `Estado = Asociado`, el enlace de apertura y `requestId` para la
-deduplicación. Conservar el archivo previo al reemplazar y hacer vigente el nuevo
-sólo después de confirmar el archivo y la asociación.
+`FechaCarga`, `CargadoPor`, `Estado = Asociado`, el enlace de apertura y
+`requestId` para la deduplicación. Conservar el archivo previo al reemplazar y
+hacer vigente el nuevo sólo después de confirmar el archivo y la asociación.
 
-## Estado y bloqueo de activación
+## Estado de integración
 
-El portal actual no autentica mentores y el repositorio no contiene un emisor de
-permisos con identidad institucional. El Worker implementa la validación del
-contrato, pero no emite tokens. No desplegarlo ni activar el flujo hasta integrar
-un emisor autorizado y probar la autorización cruzada. Los campos de nombre y
-correo que ya existen en el formulario no pueden reemplazar ese requisito.
+La lista real `VC Archivos` en `Fase Founders Hub` ya tiene las columnas de texto
+`requestId` (con valores únicos), `TipoAcompanamiento` y `NombreHito`. La unicidad
+de `requestId` ofrece el punto de control para la idempotencia; el flujo aún debe
+consultar y escribir esos campos, junto con los existentes, antes de crear otro
+archivo al reintentar.
 
-El flujo «VC - Carga directa de archivos de apoyo - Pruebas» todavía tiene
-acciones de almacenamiento que apuntan a rutas de Swisscontact y usa un esquema
-que no coincide con este Worker. Debe migrarse a OneDrive `VC_CARGAS`, validar el
-contexto con las fuentes autorizadas del aplicativo y escribir en `VC Archivos`
-del sitio `Fase Founders Hub` antes de habilitarlo.
+El Worker implementa la validación de formato, contexto e idempotencia del
+contrato sin requerir autenticación del cargador. El flujo «VC - Carga directa de
+archivos de apoyo - Pruebas» todavía tiene acciones que apuntan a rutas de
+Swisscontact y usa un esquema que no coincide con este Worker. Debe migrarse a
+OneDrive `VC_CARGAS`, validar el contexto con las fuentes autorizadas del
+aplicativo, registrar `CargadoPor` y escribir en `VC Archivos` del sitio `Fase
+Founders Hub` antes de activar la prueba integral.
+
+La carga es abierta para quien tenga el enlace: CORS limita el navegador oficial,
+pero no autentica ni restringe a los visitantes. El flujo debe validar que los
+IDs y la modalidad existan y correspondan antes de guardar.
 
 El acceso público a grabaciones grandes conserva su ruta actual. Esta carga
 directa no admite grabaciones ni implementa carga por bloques.
-

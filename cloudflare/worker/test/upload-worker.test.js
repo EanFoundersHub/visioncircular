@@ -3,165 +3,132 @@ import assert from 'node:assert/strict';
 import uploadWorker from '../../carga-documental-worker.js';
 
 const ORIGIN = 'https://eanfoundershub.github.io';
-const SECRET = 'test-only-secret-with-at-least-thirty-two-bytes';
-const COMPANY = 4;
-const LIMIT = { limit: async () => ({ success: true }) };
 const env = {
   VC_UPLOAD_ORIGIN: ORIGIN,
   VC_DOCUMENT_UPLOAD_FLOW_URL: 'https://flow.test/private',
-  VC_UPLOAD_TOKEN_SECRET: SECRET,
 };
+const requestId = 'a67ca0bf-21dc-476d-a717-7a73a1e63057';
+const sessionContext = {
+  requestId, fileName: 'soporte.pdf', contentBase64: 'JVBERg==',
+  cargadoPor: 'Mentor de prueba', empresaId: 4, bitacoraId: 983,
+  tipoArchivo: 'Archivo de apoyo', tipoAcompanamiento: 'Mentoría', nombreHito: null,
+};
+const originalFetch = globalThis.fetch;
 
-function base64url(bytes) {
-  return Buffer.from(bytes).toString('base64url');
-}
-
-async function token(overrides = {}) {
-  const claims = {
-    scope: 'vc:documento:cargar', sub: 'mentor-test-42',
-    exp: Math.floor(Date.now() / 1000) + 300,
-    empresaId: COMPANY, bitacoraId: 983,
-    tipoArchivo: 'Archivo de apoyo', tipoAcompanamiento: 'Mentoría',
-    ...overrides,
-  };
-  const body = base64url(Buffer.from(JSON.stringify(claims)));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
-  return `${body}.${base64url(new Uint8Array(signature))}`;
-}
-
-function request({ claims, body, method = 'POST', headers = {} } = {}) {
-  return token(claims).then(bearer => new Request('https://upload.test/api/documentos', {
+function request({ body = sessionContext, method = 'POST', headers = {}, path = '/api/documentos' } = {}) {
+  return new Request(`https://upload.test${path}`, {
     method,
-    headers: {
-      Origin: ORIGIN,
-      Authorization: `Bearer ${bearer}`,
-      'Content-Type': 'application/json',
-      ...headers,
-    },
-    body: method === 'POST' ? JSON.stringify(body ?? {
-      requestId: 'a67ca0bf-21dc-476d-a717-7a73a1e63057',
-      fileName: 'soporte.pdf', contentBase64: 'JVBERg==',
-    }) : undefined,
-  }));
+    headers: { Origin: ORIGIN, 'Content-Type': 'application/json', ...headers },
+    body: method === 'POST' ? JSON.stringify(body) : undefined,
+  });
 }
 
 function flowResponse(overrides = {}, status = 201) {
   return new Response(JSON.stringify({
-    verified: true, associated: true, fileId: 'drive-file-123', filePath: '/VC_CARGAS/Construye Visión Circular/Mentoría/Bitácoras/2026-12-06 - Sesión 3 - 983/Archivos de apoyo/soporte.pdf',
-    empresaId: COMPANY, bitacoraId: 983,
-    tipoArchivo: 'Archivo de apoyo', tipoAcompanamiento: 'Mentoría', nombreHito: null,
+    ...sessionContext, verified: true, associated: true,
+    fileId: 'drive-file-123',
+    filePath: '/VC_CARGAS/Construye Visión Circular/Mentoría/Bitácoras/2026-12-06 - Sesión 3 - 983/Archivos de apoyo/soporte.pdf',
+    webUrl: 'https://universidadeaneduco-my.sharepoint.com/file/drive-file-123',
     ...overrides,
   }), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-const originalFetch = globalThis.fetch;
-
-test('emite 201 tras confirmar archivo definitivo y asociación de una bitácora', async () => {
+test('emite 201 al confirmar archivo, asociación y trazabilidad de bitácora', async () => {
   let sent;
   globalThis.fetch = async (url, options) => {
     assert.equal(url, env.VC_DOCUMENT_UPLOAD_FLOW_URL);
-    assert.equal(options.headers['Idempotency-Key'], 'a67ca0bf-21dc-476d-a717-7a73a1e63057');
+    assert.equal(options.headers['Idempotency-Key'], requestId);
     sent = JSON.parse(options.body);
     return flowResponse();
   };
   try {
-    const res = await uploadWorker.fetch(await request(), env);
+    const res = await uploadWorker.fetch(request(), env);
     assert.equal(res.status, 201);
     const result = await res.json();
     assert.equal(result.verified, true);
     assert.equal(result.associated, true);
     assert.equal(result.fileId, 'drive-file-123');
     assert.equal(result.bitacoraId, 983);
-    assert.equal(sent.empresaId, COMPANY);
+    assert.equal(result.cargadoPor, 'Mentor de prueba');
+    assert.equal(sent.empresaId, 4);
     assert.equal(sent.bitacoraId, 983);
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test('admite entrega empresarial sin inventar BitacoraID y conserva 200 en reintento', async () => {
-  const claims = {
-    bitacoraId: null, tipoArchivo: 'Evidencia Hito 2',
-    tipoAcompanamiento: 'Mentoría',
-  };
+test('admite entregables empresariales sin inventar BitacoraID y conserva 200 en reintento', async () => {
+  const body = { ...sessionContext, fileName: 'hito-2.pdf', bitacoraId: null,
+    tipoArchivo: 'Evidencia Hito 2', nombreHito: null };
   globalThis.fetch = async (_url, options) => {
     const sent = JSON.parse(options.body);
     assert.equal(sent.bitacoraId, null);
-    assert.equal(sent.tipoArchivo, 'Evidencia Hito 2');
-    return flowResponse({ bitacoraId: null, tipoArchivo: 'Evidencia Hito 2', tipoAcompanamiento: 'Mentoría' }, 200);
+    return flowResponse({ ...body, fileName: undefined, ...JSON.parse(options.body) }, 200);
   };
   try {
-    const res = await uploadWorker.fetch(await request({
-      claims,
-      body: { requestId: 'a67ca0bf-21dc-476d-a717-7a73a1e63057', fileName: 'hito-2.pdf', contentBase64: 'JVBERg==' },
-    }), env);
+    const res = await uploadWorker.fetch(request({ body }), env);
     assert.equal(res.status, 200);
     assert.equal((await res.json()).bitacoraId, null);
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test('admite plan e hito personalizado de asesoría con modalidad y número correctos', async () => {
-  for (const [tipoArchivo, nombreHito] of [
-    ['Plan de Trabajo | Asesoría comercial', undefined],
-    ['Evidencia Hito 1 | Asesoría comercial | Ventas B2B validadas', 'Ventas B2B validadas'],
-  ]) {
-    const claims = { bitacoraId: null, tipoArchivo, tipoAcompanamiento: 'Asesoría comercial', nombreHito };
-    globalThis.fetch = async (_url, options) => {
-      const sent = JSON.parse(options.body);
-      return flowResponse({
-        bitacoraId: null, tipoArchivo: sent.tipoArchivo,
-        tipoAcompanamiento: sent.tipoAcompanamiento, nombreHito: sent.nombreHito,
-      });
-    };
-    try {
-      const res = await uploadWorker.fetch(await request({ claims }), env);
-      assert.equal(res.status, 201);
-    } finally { globalThis.fetch = originalFetch; }
+test('admite planes e hitos personalizados de ambas modalidades de asesoría', async () => {
+  const cases = [
+    { tipoArchivo: 'Plan de Trabajo | Asesoría comercial', tipoAcompanamiento: 'Asesoría comercial', nombreHito: null },
+    { tipoArchivo: 'Evidencia Hito 1 | Asesoría comercial | Ventas B2B validadas', tipoAcompanamiento: 'Asesoría comercial', nombreHito: 'Ventas B2B validadas' },
+    { tipoArchivo: 'Plan de Trabajo | Asesoría financiera', tipoAcompanamiento: 'Asesoría financiera', nombreHito: null },
+    { tipoArchivo: 'Evidencia Hito 2 | Asesoría financiera | Flujo de caja proyectado', tipoAcompanamiento: 'Asesoría financiera', nombreHito: 'Flujo de caja proyectado' },
+  ];
+  for (const deliverable of cases) {
+    const body = { ...sessionContext, ...deliverable, bitacoraId: null };
+    globalThis.fetch = async (_url, options) => flowResponse({
+      ...JSON.parse(options.body), verified: true, associated: true,
+      fileId: 'drive-file-123', filePath: '/VC_CARGAS/test.pdf',
+      webUrl: 'https://sharepoint.test/file',
+    });
+    try { assert.equal((await uploadWorker.fetch(request({ body }), env)).status, 201); }
+    finally { globalThis.fetch = originalFetch; }
   }
 });
 
-test('rechaza tokens sin asociación válida, modalidad coincidente o vida corta', async () => {
-  for (const claims of [
+test('rechaza contexto de sesión sin ID, modalidad contradictoria o hitos mal formados', async () => {
+  const cases = [
     { bitacoraId: null },
-    { bitacoraId: 983, tipoArchivo: 'Evidencia Hito 1', tipoAcompanamiento: 'Asesoría financiera' },
+    { tipoArchivo: 'Evidencia Hito 1', tipoAcompanamiento: 'Asesoría financiera' },
     { bitacoraId: null, tipoArchivo: 'Evidencia Hito 2 | Mentoría | Hito personalizado', tipoAcompanamiento: 'Mentoría', nombreHito: 'Hito personalizado' },
-    { exp: Math.floor(Date.now() / 1000) + 3600 },
-  ]) {
-    const res = await uploadWorker.fetch(await request({ claims }), env);
-    assert.equal(res.status, 401);
+    { bitacoraId: null, tipoArchivo: 'Evidencia Hito 1 | Mentoría | Hito personalizado', tipoAcompanamiento: 'Mentoría', nombreHito: 'Hito personalizado' },
+  ];
+  for (const changes of cases) {
+    const res = await uploadWorker.fetch(request({ body: { ...sessionContext, ...changes } }), env);
+    assert.equal(res.status, 400);
   }
 });
 
-test('rechaza origen, formato y ruta fuera del contrato', async () => {
-  const good = await request();
-  const wrongOrigin = new Request(good, { headers: { ...Object.fromEntries(good.headers), Origin: 'https://example.com' } });
+test('rechaza origen, tipo de archivo, nombre inseguro y ruta no permitida', async () => {
+  const wrongOrigin = request({ headers: { Origin: 'https://example.com' } });
   assert.equal((await uploadWorker.fetch(wrongOrigin, env)).status, 403);
-  const wrongFile = await uploadWorker.fetch(await request({ body: {
-    requestId: 'a67ca0bf-21dc-476d-a717-7a73a1e63057', fileName: '../otro.pdf', contentBase64: 'JVBERg==',
-  } }), env);
-  assert.equal(wrongFile.status, 400);
-  const unknown = await uploadWorker.fetch(new Request('https://upload.test/otra-ruta', { headers: { Origin: ORIGIN } }), env);
-  assert.equal(unknown.status, 404);
+  for (const fileName of ['../otro.pdf', 'archivo.exe', 'archivo..pdf']) {
+    assert.equal((await uploadWorker.fetch(request({ body: { ...sessionContext, fileName } }), env)).status, 400);
+  }
+  assert.equal((await uploadWorker.fetch(request({ path: '/ruta-arbitraria' }), env)).status, 404);
 });
 
-test('no confirma una asociación cuyo contexto no coincide con el token', async () => {
-  globalThis.fetch = async () => flowResponse({ empresaId: COMPANY + 1 });
+test('no confirma asociación cuyo contexto difiere de la solicitud', async () => {
+  globalThis.fetch = async () => flowResponse({ empresaId: 99 });
   try {
-    const res = await uploadWorker.fetch(await request(), env);
+    const res = await uploadWorker.fetch(request(), env);
     assert.equal(res.status, 502);
     assert.equal((await res.json()).error.includes('reintentar'), true);
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test('rechaza solicitudes sin token, cuerpo malformado y solicitudes mayores al límite', async () => {
-  const noAuth = await uploadWorker.fetch(new Request('https://upload.test/api/documentos', {
-    method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: '{}',
-  }), env);
-  assert.equal(noAuth.status, 401);
-  const oversized = new Request('https://upload.test/api/documentos', {
-    method: 'POST', headers: { Origin: ORIGIN, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' },
-    body: ' '.repeat(11 * 1024 * 1024),
-  });
-  const tooLarge = await uploadWorker.fetch(oversized, env);
-  assert.equal(tooLarge.status, 413);
+test('no requiere bearer para cargar y rechaza solicitudes inválidas o demasiado grandes', async () => {
+  globalThis.fetch = async () => flowResponse();
+  try {
+    const noBearer = await uploadWorker.fetch(request(), env);
+    assert.equal(noBearer.status, 201);
+    const oversized = new Request('https://upload.test/api/documentos', {
+      method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
+      body: ' '.repeat(11 * 1024 * 1024),
+    });
+    assert.equal((await uploadWorker.fetch(oversized, env)).status, 413);
+  } finally { globalThis.fetch = originalFetch; }
 });
-

@@ -2127,6 +2127,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .vc-required-file-state::before{content:'✓';width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:rgba(0,150,105,.12);color:#007a56;font-size:11px;flex:0 0 18px}
   .vc-required-file-name{display:block;color:var(--fh-black,#1F3464);font-size:12.5px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
   .vc-required-file-meta{display:block;margin-top:3px;color:var(--fh-muted);font-size:10.5px;font-weight:600}
+  .vc-required-file-open{display:inline-flex;margin-top:6px;color:var(--fh-teal-dark);font-size:11px;font-weight:900;text-decoration:underline;text-underline-offset:2px}
   .vc-required-action{appearance:none;border:0;border-radius:12px;padding:11px 14px;background:var(--fh-black, #1F3464);color:#fff;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap}
   .vc-required-card.is-complete .vc-required-action{background:#eef5f2;color:var(--fh-gold, #009669)}
   .vc-required-action:hover{transform:translateY(-1px)}
@@ -2335,7 +2336,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
                   <div>
                     <div class="vc-required-docs-kicker">Inicio de la mentoría</div>
                     <h3 class="vc-required-docs-title">Entregables iniciales de Mentoría</h3>
-                    <p class="vc-required-docs-sub">Estos documentos corresponden exclusivamente a Mentoría. Carga la Línea Base y el Plan de Trabajo Individual para esta empresa. Se abrirá OneDrive en otra pestaña para que verifiques y asocies cada archivo.</p>
+                    <p class="vc-required-docs-sub">Estos documentos corresponden exclusivamente a Mentoría. Carga la Línea Base y el Plan de Trabajo Individual para esta empresa. Selecciona el documento y confirma quién realiza la carga para dejar trazabilidad.</p>
                   </div>
                 </div>
                 <div class="vc-required-grid">
@@ -3228,6 +3229,21 @@ function vcArchivoValue(obj, keys) {
   return '';
 }
 
+function vcArchivoUrl(file) {
+  return vcArchivoValue(file, ['WebUrl', 'webUrl', 'UrlArchivo', 'URL', 'LinkArchivo']);
+}
+
+function vcAppendOpenLink(target, url) {
+  if (!url || !/^https:\/\//i.test(url)) return;
+  const link = document.createElement('a');
+  link.className = 'vc-required-file-open';
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Abrir ↗';
+  target.appendChild(link);
+}
+
 function getBitacoraBackendId(row) {
   return vcArchivoValue(row, ['BitacoraID', 'BitácoraID', 'bitacoraId']);
 }
@@ -3319,12 +3335,13 @@ function renderMilestoneDocs() {
       status.textContent = '';
       const state = document.createElement('span');
       state.className = 'vc-required-file-state';
-      state.textContent = 'Archivo asociado';
+      state.textContent = 'Guardado';
       const fileNameEl = document.createElement('span');
       fileNameEl.className = 'vc-required-file-name';
       fileNameEl.textContent = name;
       status.appendChild(state);
       status.appendChild(fileNameEl);
+      vcAppendOpenLink(status, vcArchivoUrl(latest));
       if (dateLabel) {
         const meta = document.createElement('span');
         meta.className = 'vc-required-file-meta';
@@ -3337,7 +3354,7 @@ function renderMilestoneDocs() {
       btn.textContent = `Cargar ${doc.label}`;
     }
     btn.onclick = () => {
-      if (typeof window.vcOpenRequiredDoc === 'function') window.vcOpenRequiredDoc(doc.type);
+      if (typeof window.vcOpenRequiredDoc === 'function') window.vcOpenRequiredDoc(doc.type, 'Mentoría', '', btn);
       else if (typeof toast === 'function') toast('El cargador documental todavía no está disponible.', true);
     };
   });
@@ -3389,12 +3406,13 @@ function renderRequiredDocs() {
       status.textContent = '';
       const state = document.createElement('span');
       state.className = 'vc-required-file-state';
-      state.textContent = 'Archivo asociado';
+      state.textContent = 'Guardado';
       const fileNameEl = document.createElement('span');
       fileNameEl.className = 'vc-required-file-name';
       fileNameEl.textContent = name;
       status.appendChild(state);
       status.appendChild(fileNameEl);
+      vcAppendOpenLink(status, vcArchivoUrl(latest));
       if (dateLabel) {
         const meta = document.createElement('span');
         meta.className = 'vc-required-file-meta';
@@ -3407,7 +3425,7 @@ function renderRequiredDocs() {
       btn.textContent = doc.key === 'linea' ? 'Cargar Línea Base' : 'Cargar Plan de Trabajo Individual';
     }
     btn.onclick = () => {
-      if (typeof window.vcOpenRequiredDoc === 'function') window.vcOpenRequiredDoc(doc.type);
+      if (typeof window.vcOpenRequiredDoc === 'function') window.vcOpenRequiredDoc(doc.type, 'Mentoría', '', btn);
       else if (typeof toast === 'function') toast('El cargador documental todavía no está disponible.', true);
     };
   });
@@ -3476,12 +3494,13 @@ function vcDocumentStatus(target,files){
   const latest=vcLatestDocFile(files);
   const success=document.createElement('span');
   success.className='vc-required-file-state';
-  success.textContent='Archivo asociado';
+  success.textContent='Guardado';
   const label=document.createElement('span');
   label.className='vc-required-file-name';
   label.textContent=vcArchivoValue(latest,['NombreArchivo','Title','{Name}'])||'Documento';
   target.appendChild(success);
   target.appendChild(label);
+  vcAppendOpenLink(target,vcArchivoUrl(latest));
 }
 function vcRenderNamedHitos(type){
   const isMentor=type==='Mentoría';
@@ -3528,7 +3547,7 @@ function vcRenderNamedHitos(type){
       input.value=name;
       VC_HITO_DRAFT_NAMES.set(draftKey,name);
       const tipoArchivo=`${vcNamedHitoPrefix(n)} | ${type} | ${name}`;
-      if(typeof window.vcOpenRequiredDoc==='function') window.vcOpenRequiredDoc(tipoArchivo,type,name);
+      if(typeof window.vcOpenRequiredDoc==='function') window.vcOpenRequiredDoc(tipoArchivo,type,name,btn);
       else toast('El cargador documental no está disponible.',true);
     });
     input.addEventListener('input',()=>input.setCustomValidity(''));
@@ -3562,7 +3581,7 @@ function vcRenderAdvisorPlan(type){
   check.textContent=files.length?'✓':'1';
   vcDocumentStatus(status,files);
   btn.textContent=files.length?'Reemplazar Plan de Trabajo':'Cargar Plan de Trabajo';
-  btn.onclick=()=>window.vcOpenRequiredDoc?.(requestedType,type);
+  btn.onclick=()=>window.vcOpenRequiredDoc?.(requestedType,type,'',btn);
 }
 
 function renderBitacoras() {
@@ -3834,11 +3853,16 @@ function selectBitaSession(num) {
   if (supportFiles.length) {
     supportFiles.forEach(file => {
       const name = vcArchivoValue(file, ['NombreArchivo', 'Title', '{Name}']) || 'Archivo de apoyo';
-      filesWrap.appendChild(el('div', { text: '📎 ' + name }));
+      const row = el('div', { class: 'vc-support-file-row' });
+      row.appendChild(el('span', { text: '📎 ' + name }));
+      vcAppendOpenLink(row, vcArchivoUrl(file));
+      filesWrap.appendChild(row);
     });
   } else {
     filesWrap.appendChild(el('div', { text: 'No hay archivos de apoyo asociados a esta sesión.' }));
   }
+  const supportUploadStatus = el('div', { class: 'vc-required-status', attrs: { 'aria-live': 'polite' } });
+  filesWrap.appendChild(supportUploadStatus);
   recordingCopy.appendChild(filesWrap);
   recordingBox.appendChild(recordingCopy);
 
@@ -3868,7 +3892,7 @@ function selectBitaSession(num) {
   });
   addSupportBtn.addEventListener('click', () => {
     if (typeof window.vcOpenSupportFileForBitacora === 'function') {
-      window.vcOpenSupportFileForBitacora(bita, num);
+      window.vcOpenSupportFileForBitacora(bita, num, addSupportBtn, supportUploadStatus);
     } else if (typeof toast === 'function') {
       toast('El cargador de archivos de apoyo todavía no está disponible.', true);
     }
@@ -4202,6 +4226,7 @@ function resetView() {
   const SEARCH_PENDING_URL = 'https://defaultc06fb5591b684b84a14f47d0d837a5.ab.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/11/workflows/edc1ce2c7b654fd883a46d07c60d36fd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=Nxh6dZNxOrhUkzOwWMaI8sv_dpBt22jwuJn_MF5ggfQ';
   const ASSOCIATE_FILE_URL = 'https://defaultc06fb5591b684b84a14f47d0d837a5.ab.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/06/workflows/5fa9df30888d4adca76d66c1fdab3743/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=kF0xAvcdYrNX7ZzBrSIFSif06RzzoIxe9CYUsg3SE6Q';
   const VC_UPLOAD_REQUEST_URL = 'https://universidadeaneduco-my.sharepoint.com/:f:/g/personal/foundershub_universidadean_edu_co/IgA4AIEHn7p7SJVLDFx6S8dhAQg01lO6a_WfvzRDa4JOlJo';
+  const VC_DOCUMENT_UPLOAD_API = 'https://vision-circular-carga-documental.afcaballero.workers.dev/api/documentos';
 
   const modal = document.getElementById('vc-bita-modal');
   const form = document.getElementById('vc-bita-form');
@@ -4261,6 +4286,106 @@ function resetView() {
   let requiredDocType = '';
   let documentHitoName = '';
   let selectedTipoAcompanamiento = '';
+  const directFileInput = document.createElement('input');
+  directFileInput.type = 'file';
+  directFileInput.accept = '.pdf,.docx,.xlsx,.xls,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
+  directFileInput.hidden = true;
+  document.body.appendChild(directFileInput);
+  let directUploadContext = null;
+
+  function setDirectUploadStatus(target, label, fileNameValue='', url='', isError=false) {
+    if (!target) return;
+    target.textContent = '';
+    target.classList.toggle('error', isError);
+    const message = document.createElement('span');
+    message.className = isError ? '' : 'vc-required-file-state';
+    message.textContent = label;
+    target.appendChild(message);
+    if (fileNameValue) {
+      const name = document.createElement('span');
+      name.className = 'vc-required-file-name';
+      name.textContent = fileNameValue;
+      target.appendChild(name);
+    }
+    vcAppendOpenLink(target, url);
+  }
+
+  function requestIdForUpload(ctx, file) {
+    const identity = [ctx.empresaId, ctx.bitacoraId || '', ctx.tipoArchivo, ctx.tipoAcompanamiento,
+      ctx.nombreHito || '', file.name, file.size, file.lastModified, ctx.cargadoPor].join('|');
+    const key = 'vcDirectUploadRequest:' + encodeURIComponent(identity);
+    try {
+      let id = sessionStorage.getItem(key);
+      if (!id) { id = crypto.randomUUID(); sessionStorage.setItem(key, id); }
+      return { id, key };
+    } catch (_) { return { id: crypto.randomUUID(), key: '' }; }
+  }
+
+  async function uploadDirectDocument(ctx, file) {
+    if (!file) return;
+    const allowed = /\.(pdf|docx|xlsx|xls)$/i.test(file.name);
+    if (!allowed) { setDirectUploadStatus(ctx.status, 'Formato no permitido. Usa PDF, DOCX, XLSX o XLS.', '', '', true); return; }
+    if (file.size > 8 * 1024 * 1024) { setDirectUploadStatus(ctx.status, 'El archivo supera 8 MiB.', '', '', true); return; }
+    ctx.file = file;
+    ctx.button.disabled = true;
+    ctx.button.textContent = 'Subiendo…';
+    setDirectUploadStatus(ctx.status, 'Subiendo…', file.name);
+    const requestInfo = requestIdForUpload(ctx, file);
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      const contentBase64 = btoa(binary);
+      const response = await fetch(VC_DOCUMENT_UPLOAD_API, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestId: requestInfo.id, fileName: file.name, contentBase64,
+          empresaId: Number(ctx.empresaId), bitacoraId: ctx.bitacoraId,
+          tipoArchivo: ctx.tipoArchivo, tipoAcompanamiento: ctx.tipoAcompanamiento,
+          nombreHito: ctx.nombreHito || null, cargadoPor: ctx.cargadoPor
+        })
+      });
+      const result = await response.json();
+      if (!response.ok || !result || result.verified !== true || result.associated !== true ||
+          result.requestId !== requestInfo.id || Number(result.empresaId) !== Number(ctx.empresaId) ||
+          result.bitacoraId !== ctx.bitacoraId || result.tipoArchivo !== ctx.tipoArchivo ||
+          result.tipoAcompanamiento !== ctx.tipoAcompanamiento || (result.nombreHito || null) !== (ctx.nombreHito || null) ||
+          result.cargadoPor !== ctx.cargadoPor ||
+          typeof result.fileId !== 'string' || !result.fileId || !/^https:\/\//i.test(String(result.webUrl || ''))) {
+        throw new Error(result?.error || `El servicio respondió ${response.status} sin confirmar archivo y asociación.`);
+      }
+      if (requestInfo.key) { try { sessionStorage.removeItem(requestInfo.key); } catch (_) {} }
+      setDirectUploadStatus(ctx.status, 'Guardado', result.fileName || file.name, result.webUrl);
+      ctx.button.disabled = false;
+      ctx.button.textContent = 'Reemplazar archivo';
+      ctx.button.onclick = ctx.pickAgain;
+      if (typeof toast === 'function') toast('Documento guardado y asociado.');
+      await refreshAfterSave({ cedula: data?.cedula || '' });
+    } catch (error) {
+      setDirectUploadStatus(ctx.status, `No se pudo guardar: ${error.message}. Puedes reintentar.`, file.name, '', true);
+      ctx.button.disabled = false;
+      ctx.button.textContent = 'Reintentar';
+      ctx.button.onclick = () => uploadDirectDocument(ctx, file);
+    }
+  }
+
+  directFileInput.addEventListener('change', () => {
+    const file = directFileInput.files?.[0];
+    directFileInput.value = '';
+    if (file && directUploadContext) uploadDirectDocument(directUploadContext, file);
+  });
+
+  function chooseDirectDocument(ctx) {
+    const uploader = String(window.prompt('Nombre de quien está cargando el documento:') || '').trim();
+    if (!uploader) {
+      setDirectUploadStatus(ctx.status, 'Escribe el nombre de quien realiza la carga para dejar trazabilidad.', '', '', true);
+      return;
+    }
+    ctx.cargadoPor = uploader;
+    ctx.pickAgain = () => chooseDirectDocument(ctx);
+    directUploadContext = ctx;
+    directFileInput.click();
+  }
 
   function setTipoAcompanamiento(value='') {
     selectedTipoAcompanamiento = value ? normalizeBitaTypeValue(value) : '';
@@ -4594,27 +4719,19 @@ function resetView() {
     saveBtn.textContent='Asociar archivo';
     modal.classList.add('active'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; setTimeout(()=>f.uploader.focus(),50);
   }
-  function openExistingSupportModal(bita, sessionNum) {
+  function openExistingSupportModal(bita, sessionNum, button=null, status=null) {
     const bitacoraId = Number(bita?.BitacoraID ?? bita?.['BitácoraID'] ?? bita?.bitacoraId);
     if(!Number.isFinite(bitacoraId) || bitacoraId <= 0) { if(typeof toast==='function') toast('No pude identificar la bitácora de esta sesión.',true); return; }
-    const currentCedula=String((bita?.['Número de documento del emprendedor'] ?? bita?.['Numero de documento del emprendedor'] ?? bita?.field_1 ?? data?.cedula ?? '')).replace(/\.0+$/,'').trim();
-    existingSessionNum=sessionNum; setModalMode('existing-support'); setTipoAcompanamiento(getBitacoraType(bita));
-    f.cedula.value=currentCedula;
-    f.nombre.value=String(bita?.['Nombre completo del emprendedor'] ?? bita?.field_2 ?? findPrediagValue(['Nombre completo de quien diligencia el formulario']) ?? '—');
-    f.empresa.value=String(bita?.['Empresa o emprendimiento'] ?? bita?.field_3 ?? data?.empresaConsulta ?? '—');
-    const rawDate=bita?.['Fecha de la sesión'] ?? bita?.['Fecha de la sesion'] ?? bita?.field_4;
-    const parsedDate=rawDate?new Date(rawDate):null;
-    f.fecha.value=(parsedDate && !Number.isNaN(parsedDate.getTime()))?localDateTimeValue(parsedDate):'';
-    f.mentor.value=String(bita?.['Nombre del mentor'] ?? bita?.Mentor ?? bita?.field_5 ?? '');
-    f.avances.value=String(bita?.['Avances de la sesión'] ?? bita?.field_6 ?? '');
-    f.compromisos.value=String(bita?.['Compromisos y próximos pasos'] ?? bita?.field_7 ?? '');
-    f.uploader.value=f.mentor.value; f.uploaderEmail.value=''; setStatus(''); resetRecording();
-    createdBitacora={ BitacoraID:bitacoraId, FechaRegistro:String(bita?.FechaRegistro ?? bita?.Created ?? new Date().toISOString()) };
-    saveBtn.textContent='Asociar archivo';
-    modal.classList.add('active'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; setTimeout(()=>f.uploader.focus(),50);
+    if (!Number(data?.empresaId)) { if(typeof toast==='function') toast('No pude identificar la empresa de esta sesión.',true); return; }
+    const tipoAcompanamiento=getBitacoraType(bita);
+    chooseDirectDocument({
+      empresaId:Number(data.empresaId), bitacoraId, tipoArchivo:'Archivo de apoyo',
+      tipoAcompanamiento, nombreHito:null, button:button||document.activeElement,
+      status, sessionNum
+    });
   }
 
-  function openRequiredDocModal(docType, docModalidad='Mentoría', nombreHito='') {
+  function openRequiredDocModal(docType, docModalidad='Mentoría', nombreHito='', button=null) {
     const currentCedula = (typeof getCurrentCedula === 'function' ? getCurrentCedula() : '') || (typeof data !== 'undefined' && data?.cedula ? data.cedula : '');
     if (!currentCedula || !data?.empresaId) { if(typeof toast==='function') toast('Primero selecciona una empresa.', true); return; }
     // Los cuatro hitos de Mentoría ya tienen nombre: nunca exigir otro.
@@ -4626,25 +4743,21 @@ function resetView() {
       toast('Debes escribir el nombre del hito antes de cargarlo.',true);
       return;
     }
-    existingSessionNum = null;
-    setModalMode('required-doc', docType);
-    documentHitoName=nombreValidado;
-    setTipoAcompanamiento(docModalidad);
-    f.cedula.value = String(currentCedula);
-    f.nombre.value = String(findPrediagValue(['Nombre completo de quien diligencia el formulario']) || '—');
-    f.empresa.value = String(data?.empresaConsulta || '—');
-    f.fecha.value = '';
-    f.mentor.value = '';
-    f.avances.value = '';
-    f.compromisos.value = '';
-    f.uploader.value = '';
-    f.uploaderEmail.value = '';
-    setStatus('');
-    resetRecording();
-    // Un entregable inicial se asocia a la empresa, no a una bitácora ficticia.
-    createdBitacora = null;
-    saveBtn.textContent = `Asociar ${docType}`;
-    modal.classList.add('active'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; setTimeout(()=>uploadBtn.focus(),50);
+    const isMentorFixed=docModalidad==='Mentoría' && /^(Línea Base|Plan de Trabajo Individual|Evidencia Hito [1-4])$/.test(docType);
+    const isAdvisorPlan=docType===`Plan de Trabajo | ${docModalidad}`;
+    const isNamedHito=String(docType).startsWith('Evidencia Hito ');
+    const fixedMilestone = isMentorFixed ? /^Evidencia Hito ([1-4])$/.exec(docType) : null;
+    const statusTarget=button?.closest('.vc-named-hito')?.querySelector('.vc-required-status') ||
+      (isAdvisorPlan ? document.getElementById('vc-advisor-plan-status') :
+        fixedMilestone ? document.getElementById(`vc-milestone-hito${fixedMilestone[1]}-status`) :
+          docType==='Línea Base' ? document.getElementById('vc-required-linea-status') :
+            docType==='Plan de Trabajo Individual' ? document.getElementById('vc-required-plan-status') : null);
+    if (!isMentorFixed && !isAdvisorPlan && !isNamedHito) { toast('No reconozco la tarjeta documental.',true); return; }
+    chooseDirectDocument({
+      empresaId:Number(data.empresaId), bitacoraId:null, tipoArchivo:docType,
+      tipoAcompanamiento:docModalidad, nombreHito:nombreValidado||null,
+      button:button||document.activeElement, status:statusTarget
+    });
   }
 
   window.vcOpenRecordingForBitacora = openExistingRecordingModal;
