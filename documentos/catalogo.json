@@ -57,7 +57,7 @@
     {
       "id": "bootcamp-fortalecimiento",
       "titulo": "Bootcamp Fortalecimiento",
-      "descripcion": "Ruta secuencial de fortalecimiento empresarial organizada en cuatro entrenamientos.",
+      "descripcion": "Ruta secuencial de fortalecimiento empresarial organizada en seis entrenamientos.",
       "orden": 2,
       "modulos": [
         {
@@ -138,11 +138,61 @@
           ]
         },
         {
+          "id": "estructuracion-financiera",
+          "titulo": "Entrenamiento 5 · Estructuración financiera",
+          "descripcion": "Entrenamiento de estructuración financiera para empresas de Visión Circular y ANDI.",
+          "orden": 5,
+          "submodulos": [
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "bootcamp-estructuracion-financiera-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "bootcamp-estructuracion-financiera",
+                  "orden": 2,
+                  "rol": "presentacion"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "propiedad-intelectual",
+          "titulo": "Entrenamiento 6 · Propiedad intelectual y contratos de inversión",
+          "descripcion": "Entrenamiento sobre propiedad intelectual y contratos de inversión para empresas de Visión Circular.",
+          "orden": 6,
+          "submodulos": [
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "bootcamp-propiedad-intelectual-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "bootcamp-propiedad-intelectual",
+                  "orden": 2,
+                  "rol": "presentacion"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "recursos-generales",
           "titulo": "Documentos Complementarios Bootcamp",
           "descripcion": "Cronograma, asistencia consolidada, asignación de mentores y resultados de satisfacción.",
           "tipo": "complementario",
-          "orden": 5,
+          "orden":  7,
           "submodulos": [
             {"id": "recursos-adicionales", "titulo": "Cronogramas y resultados", "orden": 1, "recursos": [
               {"id": "bootcamp-cronograma-mentores", "orden": 1, "rol": "adicional"},
@@ -525,6 +575,42 @@
     "videoRef": "comunicacion-narrativa-2",
     "fecha": "2026-09-18", "duracionMinutos": 110.8, "tamanoBytes": 22693663,
     "codecVideo": "h264", "codecAudio": "aac", "estado": "acceso_seguro_activo"
+  },
+  {
+    "id": "bootcamp-estructuracion-financiera",
+    "titulo": "Entrenamiento de Estructuración Financiera — Visión Circular ANDI 2026",
+    "descripcion": "Material PDF del entrenamiento de estructuración financiera.",
+    "categoria": "Bootcamp Fortalecimiento",
+    "subcategoria": "Entrenamiento 5 · Estructuración financiera",
+    "tipo": "pdf",
+    "ruta": "documentos/bootcamp/estructuracion-financiera/Entrenamiento Estructuración Financiera - Visión Circular ANDI 2026.pdf"
+  },
+  {
+    "id": "bootcamp-propiedad-intelectual",
+    "titulo": "Propiedad intelectual y contratos de inversión",
+    "descripcion": "Material PDF del entrenamiento sobre propiedad intelectual y contratos de inversión.",
+    "categoria": "Bootcamp Fortalecimiento",
+    "subcategoria": "Entrenamiento 6 · Propiedad intelectual y contratos de inversión",
+    "tipo": "pdf",
+    "ruta": "documentos/bootcamp/propiedad-intelectual/Propiedad intelectual y contratos de inversión - Visión Circular.pdf"
+  },
+  {
+    "id": "bootcamp-estructuracion-financiera-grabacion",
+    "titulo": "Grabación — Estructuración Financiera",
+    "descripcion": "Video de YouTube del entrenamiento de estructuración financiera.",
+    "categoria": "Bootcamp Fortalecimiento",
+    "subcategoria": "Entrenamiento 5 · Estructuración financiera",
+    "tipo": "youtube",
+    "videoUrl": "https://youtu.be/LKB9qdUHt10"
+  },
+  {
+    "id": "bootcamp-propiedad-intelectual-grabacion",
+    "titulo": "Grabación — Propiedad intelectual y contratos de inversión",
+    "descripcion": "Video de YouTube del entrenamiento sobre propiedad intelectual y contratos de inversión.",
+    "categoria": "Bootcamp Fortalecimiento",
+    "subcategoria": "Entrenamiento 6 · Propiedad intelectual y contratos de inversión",
+    "tipo": "youtube",
+    "videoUrl": "https://youtu.be/spPSifDBc9c"
   }
   ]
 }
