@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ensayo de carga · Visión Circular</title>
+<style>
+body { font: 1rem system-ui; margin: 3rem auto; max-width: 40rem; padding: 0 1rem; color: #17291f; }
+button, a { font: inherit; }
+button { padding: .6rem 1rem; margin-right: .5rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>Ensayo de carga · Visión Circular</h1>
+  <p>Reusalo Tech 4.0 · Mentoría · Bitácora 40 · Archivo de apoyo</p>
+  <button id="send">Subir PDF sintético</button>
+  <button id="replay" disabled>Repetir solicitud</button>
+  <p id="status" role="status"></p>
+  <a id="open" target="_blank" rel="noopener noreferrer" hidden>Abrir PDF en OneDrive</a>
+  <pre id="result"></pre>
+</main>
+<script type="module">
+const api = 'https://vision-circular-carga-documental.afcaballero.workers.dev/api/documentos';
+const send = document.querySelector('#send');
+const replay = document.querySelector('#replay');
+const status = document.querySelector('#status');
+const result = document.querySelector('#result');
+const open = document.querySelector('#open');
+const key = 'vc-carga-ensayo-bitacora-40';
+
+function createPdf() {
+  const content = 'BT /F1 16 Tf 40 750 Td (Prueba de carga directa - Bitacora 40) Tj ET';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = objects.map((object, index) => {
+    const offset = pdf.length;
+    pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+    return offset;
+  });
+  const xref = pdf.length;
+  pdf += 'xref\n0 6\n0000000000 65535 f \n';
+  pdf += offsets.map(offset => String(offset).padStart(10, '0') + ' 00000 n \n').join('');
+  return pdf + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+}
+
+let requestId = sessionStorage.getItem(key);
+send.disabled = Boolean(requestId);
+replay.disabled = !requestId;
+
+async function upload() {
+  if (!requestId) {
+    requestId = crypto.randomUUID();
+    sessionStorage.setItem(key, requestId);
+  }
+  send.disabled = replay.disabled = true;
+  open.hidden = true;
+  status.textContent = 'Enviando PDF de ensayo…';
+  result.textContent = 'requestId: ' + requestId;
+  try {
+    const response = await fetch(api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requestId, fileName: 'ensayo-bitacora-40.pdf',
+        contentBase64: btoa(createPdf()), empresaId: 2, bitacoraId: 40,
+        tipoArchivo: 'Archivo de apoyo', tipoAcompanamiento: 'Mentoría',
+        nombreHito: null, cargadoPor: 'Prueba de carga directa',
+      }),
+    });
+    const data = await response.json();
+    result.textContent = JSON.stringify({ http: response.status, requestId, ...data }, null, 2);
+    if (!response.ok || data.verified !== true || data.associated !== true) {
+      throw new Error(data.error || 'Microsoft no confirmó archivo y registro.');
+    }
+    const url = new URL(data.webUrl);
+    if (url.protocol === 'https:' && url.hostname === 'universidadeaneduco-my.sharepoint.com') {
+      open.href = url.href;
+      open.hidden = false;
+    }
+    status.textContent = 'Archivo guardado y asociado.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    replay.disabled = false;
+  }
+}
+send.addEventListener('click', upload);
+replay.addEventListener('click', upload);
+</script>
