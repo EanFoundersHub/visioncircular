@@ -3230,7 +3230,20 @@ function vcArchivoValue(obj, keys) {
 }
 
 function vcArchivoUrl(file) {
-  return vcArchivoValue(file, ['WebUrl', 'webUrl', 'UrlArchivo', 'URL', 'LinkArchivo']);
+  return vcArchivoValue(file, ['SharingUrl', 'sharingUrl', 'WebUrl', 'webUrl', 'UrlArchivo', 'URL', 'LinkArchivo']);
+}
+
+function vcOneDriveDownloadUrl(url) {
+  try {
+    const link = new URL(url);
+    if (link.protocol !== 'https:' ||
+        link.hostname !== 'universidadeaneduco-my.sharepoint.com' ||
+        !/^\/:[a-z]:\//i.test(link.pathname)) return '';
+    link.searchParams.set('download', '1');
+    return link.href;
+  } catch {
+    return '';
+  }
 }
 
 function vcAppendOpenLink(target, url) {
@@ -3242,6 +3255,14 @@ function vcAppendOpenLink(target, url) {
   link.rel = 'noopener noreferrer';
   link.textContent = 'Abrir ↗';
   target.appendChild(link);
+
+  const downloadUrl = vcOneDriveDownloadUrl(url);
+  if (downloadUrl) {
+    const download = link.cloneNode(false);
+    download.href = downloadUrl;
+    download.textContent = 'Descargar';
+    target.appendChild(download);
+  }
 }
 
 function getBitacoraBackendId(row) {
