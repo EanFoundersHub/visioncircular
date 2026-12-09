@@ -100,3 +100,22 @@ IDs y la modalidad existan y correspondan antes de guardar.
 
 El acceso público a grabaciones grandes conserva su ruta actual. Esta carga
 directa no admite grabaciones ni implementa carga por bloques.
+
+## Enlace de lectura en la tarjeta
+
+Para una carga autorizada a compartirse por enlace, el flujo crea un vínculo de
+solo lectura para el identificador definitivo devuelto por OneDrive. Guarda el
+vínculo en el registro asociado y devuelve ese mismo valor como `webUrl`. La
+consulta del portal puede exponerlo como `SharingUrl` o `WebUrl`; `RutaArchivo`
+sigue guardando la ruta interna de OneDrive. El vínculo debe corresponder a un
+solo archivo y su ámbito debe ser el que se haya autorizado para ese documento.
+
+La tarjeta usa `webUrl` al terminar la carga. Tras actualizar la pantalla,
+prefiere `SharingUrl` si está disponible. Para los vínculos compartidos de
+OneDrive institucional, muestra **Abrir** y **Descargar**. El segundo control
+añade `download=1` y conserva los demás parámetros. Los enlaces antiguos
+conservan la acción **Abrir**.
+
+El enlace del PDF sintético de la bitácora 40 se creó mediante una ejecución
+manual separada. La creación y persistencia automática del vínculo en el flujo
+de carga todavía requieren configuración y una prueba real.
