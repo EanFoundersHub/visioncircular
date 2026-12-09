@@ -5,7 +5,7 @@ import uploadWorker from '../../carga-documental-worker.js';
 const ORIGIN = 'https://eanfoundershub.github.io';
 const env = {
   VC_UPLOAD_ORIGIN: ORIGIN,
-  VC_DOCUMENT_UPLOAD_FLOW_URL: 'https://flow.test/private',
+  VC_DOCUMENT_UPLOAD_FLOW_URL: 'https://flow.test/private?sig=test-signature',
 };
 const requestId = 'a67ca0bf-21dc-476d-a717-7a73a1e63057';
 const sessionContext = {
