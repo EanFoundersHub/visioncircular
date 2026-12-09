@@ -95,8 +95,12 @@ export default {
       cargadoPor: body.cargadoPor.trim(),
     };
     try {
-      const upstream = await fetch(env.VC_DOCUMENT_UPLOAD_FLOW_URL, {
-        method: "POST", redirect: "error",
+      const destination = new URL(env.VC_DOCUMENT_UPLOAD_FLOW_URL.trim());
+      if (destination.protocol !== "https:" || !destination.searchParams.has("sig")) {
+        throw new Error("Invalid flow secret");
+      }
+      const upstream = await fetch(destination.href, {
+        method: "POST", redirect: "manual",
         headers: { "Content-Type": "application/json", "Idempotency-Key": body.requestId },
         body: JSON.stringify({ ...context, fileName: body.fileName, contentBase64: body.contentBase64 }),
       });
