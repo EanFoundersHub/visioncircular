@@ -1989,7 +1989,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
     </div>
 
     <div id="pane-bitas" style="display:none;">
-      <div class="vc-bita-type-tabs" id="vc-bita-type-tabs" role="tablist" aria-label="Tipo de acompañamiento"></div>
+      <div class="vc-bita-type-tabs" id="vc-bita-type-tabs" role="group" aria-label="Filtrar bitácoras por tipo de acompañamiento"></div>
       <div id="vc-mentor-deliverables" class="vc-mentor-deliverables" aria-label="Entregables de Mentoría">
         <section class="vc-required-docs" id="vc-required-docs" aria-label="Documentos requeridos del acompañamiento">
                 <div class="vc-required-docs-head">
@@ -2067,7 +2067,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
 
 let data = { prediagnostico: null, bitacoras: [], archivos: [], cedula: null, empresaId: null, empresaConsulta: null, filename: null, consumedKeys: new Set() };
 let activeBitaSession = null;
-let activeBitaType = 'Mentoría';
+let activeBitaType = 'Todas';
 
 function normalizeBitaTypeValue(value) {
   const source = value && typeof value === 'object' ? (value.Value ?? value.value ?? '') : value;
@@ -2580,8 +2580,8 @@ function renderBitacoras() {
   document.getElementById('bitas-count').textContent = data.bitacoras.length;
   window._bitaSessionMap = {};
 
-  const typeOptions = ['Mentoría', 'Asesoría comercial', 'Asesoría financiera'];
-  if (!typeOptions.includes(activeBitaType)) activeBitaType = 'Mentoría';
+  const typeOptions = ['Todas', 'Mentoría', 'Asesoría comercial', 'Asesoría financiera'];
+  const showAll = activeBitaType === 'Todas';
   const mentorDeliverables = document.getElementById('vc-mentor-deliverables');
   const advisorDeliverables = document.getElementById('vc-advisor-deliverables');
   const isMentoria = activeBitaType === 'Mentoría';
@@ -2590,16 +2590,17 @@ function renderBitacoras() {
     mentorDeliverables.setAttribute('aria-hidden', String(!isMentoria));
   }
   if (advisorDeliverables) {
-    advisorDeliverables.style.display = isMentoria ? 'none' : '';
-    advisorDeliverables.setAttribute('aria-hidden', String(isMentoria));
+    advisorDeliverables.style.display = isMentoria || showAll ? 'none' : '';
+    advisorDeliverables.setAttribute('aria-hidden', String(isMentoria || showAll));
     const title = document.getElementById('vc-advisor-deliverables-title');
     const explanation = document.getElementById('vc-advisor-deliverables-explanation');
     if (title) title.textContent = 'Entregables de ' + activeBitaType.toLowerCase();
   }
 
-  renderDeliverables();
+  if (!showAll) renderDeliverables();
 
   const counts = {
+    Todas: data.bitacoras.length,
     'Mentoría': data.bitacoras.filter(row => getBitacoraType(row) === 'Mentoría').length,
     'Asesoría comercial': data.bitacoras.filter(row => getBitacoraType(row) === 'Asesoría comercial').length,
     'Asesoría financiera': data.bitacoras.filter(row => getBitacoraType(row) === 'Asesoría financiera').length
@@ -2610,8 +2611,7 @@ function renderBitacoras() {
       class: 'vc-bita-type-tab' + (activeBitaType === type ? ' active' : ''),
       attrs: {
         type: 'button',
-        role: 'tab',
-        'aria-selected': activeBitaType === type ? 'true' : 'false',
+        'aria-pressed': String(activeBitaType === type),
         'data-bita-type': type
       }
     });
@@ -2621,11 +2621,12 @@ function renderBitacoras() {
       activeBitaType = type;
       activeBitaSession = null;
       renderBitacoras();
+      [...typeTabsEl.children].find(button => button.dataset.bitaType === type)?.focus();
     });
     typeTabsEl.appendChild(typeBtn);
   });
 
-  const visibleBitacoras = data.bitacoras.filter(row => getBitacoraType(row) === activeBitaType);
+  const visibleBitacoras = showAll ? data.bitacoras : data.bitacoras.filter(row => getBitacoraType(row) === activeBitaType);
 
   if (!visibleBitacoras.length) {
     tabsEl.style.display = 'none';
@@ -2638,14 +2639,14 @@ function renderBitacoras() {
         ? 'Aún no hay asesorías comerciales registradas'
         : activeBitaType === 'Asesoría financiera'
           ? 'Aún no hay asesorías financieras registradas'
-          : 'Aún no hay mentorías registradas'
+          : showAll ? 'Aún no hay bitácoras registradas' : 'Aún no hay mentorías registradas'
     }));
     empty.appendChild(el('p', {
       text: activeBitaType === 'Asesoría comercial'
         ? 'Las asesorías comerciales registradas aparecerán aquí.'
         : activeBitaType === 'Asesoría financiera'
           ? 'Las asesorías financieras registradas aparecerán aquí.'
-          : 'Las mentorías registradas aparecerán aquí.'
+          : showAll ? 'Las sesiones registradas aparecerán aquí.' : 'Las mentorías registradas aparecerán aquí.'
     }));
     content.appendChild(empty);
     return;
@@ -2664,7 +2665,8 @@ function renderBitacoras() {
       attrs: { 'data-session': sessionNum }
     });
     tab.appendChild(el('span', { class: 'fh-bita-dot' }));
-    tab.appendChild(document.createTextNode('Sesión ' + sessionNum));
+    const label = 'Sesión ' + sessionNum;
+    tab.appendChild(document.createTextNode(showAll ? label + ' · ' + getBitacoraType(row) : label));
     tab.appendChild(el('span', {
       class: 'vc-bita-recording-badge',
       text: recording
