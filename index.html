@@ -3228,6 +3228,47 @@ function vcArchivoValue(obj, keys) {
   return '';
 }
 
+function vcArchivoUrl(file) {
+  return vcArchivoValue(file, ['SharingUrl', 'sharingUrl', 'WebUrl', 'webUrl', 'UrlArchivo', 'URL', 'LinkArchivo']);
+}
+
+function vcOneDriveDownloadUrl(url) {
+  try {
+    const link = new URL(url);
+    if (link.protocol !== 'https:' ||
+        link.hostname !== 'universidadeaneduco-my.sharepoint.com' ||
+        !/^\/:b:\/|^\/:u:\/|^\/:f:\//i.test(link.pathname)) return '';
+    link.searchParams.set('download', '1');
+    return link.href;
+  } catch {
+    return '';
+  }
+}
+
+function vcAppendOpenLink(target, url) {
+  try {
+    const linkUrl = new URL(url);
+    if (linkUrl.protocol !== 'https:' ||
+        linkUrl.hostname !== 'universidadeaneduco-my.sharepoint.com') return;
+    const link = document.createElement('a');
+    link.className = 'vc-required-file-open';
+    link.href = linkUrl.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Abrir ↗';
+    target.appendChild(link);
+
+    const downloadUrl = vcOneDriveDownloadUrl(linkUrl.href);
+    if (downloadUrl) {
+      const download = link.cloneNode(false);
+      download.href = downloadUrl;
+      download.textContent = 'Descargar';
+      download.style.marginLeft = '12px';
+      target.appendChild(download);
+    }
+  } catch {}
+}
+
 function getBitacoraBackendId(row) {
   return vcArchivoValue(row, ['BitacoraID', 'BitácoraID', 'bitacoraId']);
 }
@@ -3834,7 +3875,13 @@ function selectBitaSession(num) {
   if (supportFiles.length) {
     supportFiles.forEach(file => {
       const name = vcArchivoValue(file, ['NombreArchivo', 'Title', '{Name}']) || 'Archivo de apoyo';
-      filesWrap.appendChild(el('div', { text: '📎 ' + name }));
+      const row = el('div');
+      row.style.display = 'flex';
+      row.style.flexWrap = 'wrap';
+      row.style.gap = '10px';
+      row.appendChild(el('span', { text: '📎 ' + name }));
+      vcAppendOpenLink(row, vcArchivoUrl(file));
+      filesWrap.appendChild(row);
     });
   } else {
     filesWrap.appendChild(el('div', { text: 'No hay archivos de apoyo asociados a esta sesión.' }));
