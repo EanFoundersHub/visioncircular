@@ -4,7 +4,7 @@
     {
       "id": "entrenamientos",
       "titulo": "Entrenamientos del proceso de acompañamiento",
-      "descripcion": "Entrenamientos especializados del programa Construye Visión Circular.",
+      "descripcion": "Materiales y grabaciones de los entrenamientos del proceso de acompañamiento.",
       "orden": 1,
       "modulos": [
         {
@@ -13,28 +13,10 @@
           "descripcion": "Herramientas y metodologías para conectar retos empresariales con soluciones innovadoras.",
           "orden": 1,
           "submodulos": [
-            {
-              "id": "sesion-principal",
-              "titulo": "Sesión principal · 16/10/2026",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "innovacion-abierta-grabacion",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "innovacion-abierta-presentacion",
-                  "orden": 2,
-                  "rol": "presentacion"
-                },
-                {
-                  "id": "innovacion-abierta-asistencia",
-                  "orden": 3,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "sesion-principal", "titulo": "Sesión principal · 16/10/2026", "orden": 1, "recursos": [
+              {"id": "innovacion-abierta-grabacion", "orden": 1, "rol": "grabacion"},
+              {"id": "innovacion-abierta-presentacion", "orden": 2, "rol": "presentacion"}
+            ]}
           ]
         },
         {
@@ -43,53 +25,15 @@
           "descripcion": "Información de mercado, consumidores y competencia para orientar decisiones empresariales.",
           "orden": 2,
           "submodulos": [
-            {
-              "id": "etapa-1",
-              "titulo": "Etapa 1 · 30/09/2026",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "inteligencia-mercado-grabacion",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "inteligencia-mercado-presentacion",
-                  "orden": 2,
-                  "rol": "presentacion"
-                },
-                {
-                  "id": "inteligencia-mercado-business-dynamics",
-                  "orden": 3,
-                  "rol": "consulta"
-                },
-                {
-                  "id": "inteligencia-mercado-consumer-lifestyles",
-                  "orden": 4,
-                  "rol": "consulta"
-                },
-                {
-                  "id": "inteligencia-mercado-consumer-types",
-                  "orden": 5,
-                  "rol": "consulta"
-                },
-                {
-                  "id": "inteligencia-mercado-consumer-values",
-                  "orden": 6,
-                  "rol": "consulta"
-                },
-                {
-                  "id": "inteligencia-mercado-income-expenditure",
-                  "orden": 7,
-                  "rol": "consulta"
-                },
-                {
-                  "id": "inteligencia-mercado-asistencia",
-                  "orden": 8,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "etapa-1", "titulo": "Etapa 1 · 30/09/2026", "orden": 1, "recursos": [
+              {"id": "inteligencia-mercado-grabacion", "orden": 1, "rol": "grabacion"},
+              {"id": "inteligencia-mercado-presentacion", "orden": 2, "rol": "presentacion"},
+              {"id": "inteligencia-mercado-business-dynamics", "orden": 3, "rol": "consulta"},
+              {"id": "inteligencia-mercado-consumer-lifestyles", "orden": 4, "rol": "consulta"},
+              {"id": "inteligencia-mercado-consumer-types", "orden": 5, "rol": "consulta"},
+              {"id": "inteligencia-mercado-consumer-values", "orden": 6, "rol": "consulta"},
+              {"id": "inteligencia-mercado-income-expenditure", "orden": 7, "rol": "consulta"}
+            ]}
           ]
         },
         {
@@ -98,33 +42,11 @@
           "descripcion": "Identificación y desarrollo de oportunidades para sofisticar productos, servicios y modelos de negocio.",
           "orden": 3,
           "submodulos": [
-            {
-              "id": "sesion-principal",
-              "titulo": "Sesión principal · 14/10/2026",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "oportunidades-innovacion-grabacion",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "oportunidades-presentacion",
-                  "orden": 2,
-                  "rol": "presentacion"
-                },
-                {
-                  "id": "oportunidades-link-taller",
-                  "orden": 3,
-                  "rol": "adicional"
-                },
-                {
-                  "id": "oportunidades-asistencia",
-                  "orden": 4,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "sesion-principal", "titulo": "Sesión principal · 14/10/2026", "orden": 1, "recursos": [
+              {"id": "oportunidades-innovacion-grabacion", "orden": 1, "rol": "grabacion"},
+              {"id": "oportunidades-presentacion", "orden": 2, "rol": "presentacion"},
+              {"id": "oportunidades-link-taller", "orden": 3, "rol": "adicional"}
+            ]}
           ]
         },
         {
@@ -133,48 +55,22 @@
           "descripcion": "Entrenamiento de estructuración financiera para empresas de Visión Circular y ANDI.",
           "orden": 4,
           "submodulos": [
-            {
-              "id": "material-general",
-              "titulo": "Material general",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "bootcamp-estructuracion-financiera-grabacion",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-estructuracion-financiera",
-                  "orden": 2,
-                  "rol": "presentacion"
-                }
-              ]
-            }
+            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
+              {"id": "entrenamientos-estructuracion-financiera-grabacion", "orden": 1, "rol": "grabacion"},
+              {"id": "entrenamientos-estructuracion-financiera", "orden": 2, "rol": "presentacion"}
+            ]}
           ]
         },
         {
           "id": "propiedad-intelectual",
           "titulo": "Propiedad intelectual y contratos de inversión",
-          "descripcion": "Entrenamiento sobre propiedad intelectual y contratos de inversión para empresas de Visión Circular.",
+          "descripcion": "Entrenamiento sobre propiedad intelectual y contratos de inversión para equipos de Visión Circular.",
           "orden": 5,
           "submodulos": [
-            {
-              "id": "material-general",
-              "titulo": "Material general",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "bootcamp-propiedad-intelectual-grabacion",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-propiedad-intelectual",
-                  "orden": 2,
-                  "rol": "presentacion"
-                }
-              ]
-            }
+            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
+              {"id": "entrenamientos-propiedad-intelectual-grabacion", "orden": 1, "rol": "grabacion"},
+              {"id": "entrenamientos-propiedad-intelectual", "orden": 2, "rol": "presentacion"}
+            ]}
           ]
         }
       ]
@@ -191,57 +87,16 @@
           "descripcion": "Diseño y fortalecimiento de modelos de negocio con impacto y potencial de escalamiento.",
           "orden": 1,
           "submodulos": [
-            {
-              "id": "material-general",
-              "titulo": "Material general",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "bootcamp-modelo-negocio-duplicado",
-                  "orden": 1,
-                  "rol": "consulta"
-                }
-              ]
-            },
-            {
-              "id": "parte-1",
-              "titulo": "Parte 1 · 26/08/2026",
-              "orden": 2,
-              "recursos": [
-                {
-                  "id": "bootcamp-modelo-negocio-grabacion-1",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-modelo-negocio",
-                  "orden": 2,
-                  "rol": "presentacion"
-                },
-                {
-                  "id": "bootcamp-modelo-negocio-asistencia-1",
-                  "orden": 3,
-                  "rol": "adicional"
-                }
-              ]
-            },
-            {
-              "id": "parte-2",
-              "titulo": "Parte 2 · 28/08/2026",
-              "orden": 3,
-              "recursos": [
-                {
-                  "id": "bootcamp-modelo-negocio-grabacion-2",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-modelo-negocio-asistencia-2",
-                  "orden": 2,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
+              {"id": "bootcamp-modelo-negocio-duplicado", "orden": 1, "rol": "consulta"}
+            ]},
+            {"id": "parte-1", "titulo": "Parte 1 · 26/08/2026", "orden": 2, "recursos": [
+              {"id": "bootcamp-modelo-negocio-grabacion-1", "orden": 1, "rol": "grabacion"},
+              {"id": "bootcamp-modelo-negocio", "orden": 2, "rol": "presentacion"}
+            ]},
+            {"id": "parte-2", "titulo": "Parte 2 · 28/08/2026", "orden": 3, "recursos": [
+              {"id": "bootcamp-modelo-negocio-grabacion-2", "orden": 1, "rol": "grabacion"}
+            ]}
           ]
         },
         {
@@ -250,52 +105,15 @@
           "descripcion": "Nuevas dinámicas de financiación para iniciativas de impacto social y ambiental.",
           "orden": 2,
           "submodulos": [
-            {
-              "id": "material-general",
-              "titulo": "Material general",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "bootcamp-fundraising-presentacion",
-                  "orden": 1,
-                  "rol": "presentacion"
-                }
-              ]
-            },
-            {
-              "id": "parte-1",
-              "titulo": "Parte 1 · 02/09/2026",
-              "orden": 2,
-              "recursos": [
-                {
-                  "id": "bootcamp-fundraising-grabacion",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-fundraising-asistencia-1",
-                  "orden": 2,
-                  "rol": "adicional"
-                }
-              ]
-            },
-            {
-              "id": "parte-2",
-              "titulo": "Parte 2 · 04/09/2026",
-              "orden": 3,
-              "recursos": [
-                {
-                  "id": "bootcamp-fundraising-grabacion-2",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-fundraising-asistencia-2",
-                  "orden": 2,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
+              {"id": "bootcamp-fundraising-presentacion", "orden": 1, "rol": "presentacion"}
+            ]},
+            {"id": "parte-1", "titulo": "Parte 1 · 02/09/2026", "orden": 2, "recursos": [
+              {"id": "bootcamp-fundraising-grabacion", "orden": 1, "rol": "grabacion"}
+            ]},
+            {"id": "parte-2", "titulo": "Parte 2 · 04/09/2026", "orden": 3, "recursos": [
+              {"id": "bootcamp-fundraising-grabacion-2", "orden": 1, "rol": "grabacion"}
+            ]}
           ]
         },
         {
@@ -304,52 +122,15 @@
           "descripcion": "Conceptos y herramientas para definir, medir y comunicar resultados de impacto.",
           "orden": 3,
           "submodulos": [
-            {
-              "id": "material-general",
-              "titulo": "Material general",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "bootcamp-medicion-impacto",
-                  "orden": 1,
-                  "rol": "presentacion"
-                }
-              ]
-            },
-            {
-              "id": "parte-1",
-              "titulo": "Parte 1 · 09/09/2026",
-              "orden": 2,
-              "recursos": [
-                {
-                  "id": "bootcamp-medicion-impacto-grabacion-1",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-medicion-asistencia-1",
-                  "orden": 2,
-                  "rol": "adicional"
-                }
-              ]
-            },
-            {
-              "id": "parte-2",
-              "titulo": "Parte 2 · 11/09/2026",
-              "orden": 3,
-              "recursos": [
-                {
-                  "id": "bootcamp-medicion-impacto-grabacion-2",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-medicion-asistencia-2",
-                  "orden": 2,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
+              {"id": "bootcamp-medicion-impacto", "orden": 1, "rol": "presentacion"}
+            ]},
+            {"id": "parte-1", "titulo": "Parte 1 · 09/09/2026", "orden": 2, "recursos": [
+              {"id": "bootcamp-medicion-impacto-grabacion-1", "orden": 1, "rol": "grabacion"}
+            ]},
+            {"id": "parte-2", "titulo": "Parte 2 · 11/09/2026", "orden": 3, "recursos": [
+              {"id": "bootcamp-medicion-impacto-grabacion-2", "orden": 1, "rol": "grabacion"}
+            ]}
           ]
         },
         {
@@ -358,83 +139,27 @@
           "descripcion": "Construcción de narrativas claras para comunicar el impacto de las iniciativas.",
           "orden": 4,
           "submodulos": [
-            {
-              "id": "material-general",
-              "titulo": "Material general",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "bootcamp-comunicacion-narrativa",
-                  "orden": 1,
-                  "rol": "presentacion"
-                }
-              ]
-            },
-            {
-              "id": "parte-1",
-              "titulo": "Parte 1 · 17/09/2026",
-              "orden": 2,
-              "recursos": [
-                {
-                  "id": "bootcamp-comunicacion-narrativa-grabacion-1",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-narrativa-asistencia-1",
-                  "orden": 2,
-                  "rol": "adicional"
-                }
-              ]
-            },
-            {
-              "id": "parte-2",
-              "titulo": "Parte 2 · 18/09/2026",
-              "orden": 3,
-              "recursos": [
-                {
-                  "id": "bootcamp-comunicacion-narrativa-grabacion-2",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "bootcamp-narrativa-asistencia-2",
-                  "orden": 2,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
+              {"id": "bootcamp-comunicacion-narrativa", "orden": 1, "rol": "presentacion"}
+            ]},
+            {"id": "parte-1", "titulo": "Parte 1 · 17/09/2026", "orden": 2, "recursos": [
+              {"id": "bootcamp-comunicacion-narrativa-grabacion-1", "orden": 1, "rol": "grabacion"}
+            ]},
+            {"id": "parte-2", "titulo": "Parte 2 · 18/09/2026", "orden": 3, "recursos": [
+              {"id": "bootcamp-comunicacion-narrativa-grabacion-2", "orden": 1, "rol": "grabacion"}
+            ]}
           ]
         },
         {
           "id": "recursos-generales",
           "titulo": "Documentos Complementarios Bootcamp",
-          "descripcion": "Cronograma, asistencia consolidada, asignación de mentores y resultados de satisfacción.",
+          "descripcion": "Cronograma y asignación de mentores para los entrenamientos del Bootcamp.",
           "tipo": "complementario",
           "orden": 5,
           "submodulos": [
-            {
-              "id": "recursos-adicionales",
-              "titulo": "Cronogramas y resultados",
-              "orden": 1,
-              "recursos": [
-                {
-                  "id": "bootcamp-cronograma-mentores",
-                  "orden": 1,
-                  "rol": "adicional"
-                },
-                {
-                  "id": "bootcamp-resultados-satisfaccion",
-                  "orden": 2,
-                  "rol": "adicional"
-                },
-                {
-                  "id": "bootcamp-matriz-asistencia",
-                  "orden": 3,
-                  "rol": "adicional"
-                }
-              ]
-            }
+            {"id": "recursos-adicionales", "titulo": "Cronograma y mentores", "orden": 1, "recursos": [
+              {"id": "bootcamp-cronograma-mentores", "orden": 1, "rol": "adicional"}
+            ]}
           ]
         }
       ]
@@ -594,33 +319,6 @@
       "ruta": "documentos/bootcamp/comunicacion-narrativa/Presentación Taller Narrativa EAN ANDI.pdf"
     },
     {
-      "id": "innovacion-abierta-asistencia",
-      "titulo": "Informe de asistencia — Innovación Abierta",
-      "descripcion": "Informe de asistencia del entrenamiento de innovación abierta.",
-      "categoria": "Innovación abierta",
-      "subcategoria": "Informe de asistencia",
-      "tipo": "csv",
-      "ruta": "documentos/innovacion-abierta/Entrenamiento en Innovación Abierta - Construye Visión Circular - Informe de asistencia 10-16-26.csv"
-    },
-    {
-      "id": "inteligencia-mercado-asistencia",
-      "titulo": "Informe de asistencia — Inteligencia de Mercado",
-      "descripcion": "Informe de asistencia del entrenamiento de inteligencia de mercado y competencia.",
-      "categoria": "Inteligencia de Mercado y Análisis de Competencia",
-      "subcategoria": "Informe de asistencia",
-      "tipo": "csv",
-      "ruta": "documentos/inteligencia-mercado/Etapa 1_ Entrenamiento Inteligencia de Mercado y Competencia_ - Informe de asistencia 9-30-26.csv"
-    },
-    {
-      "id": "oportunidades-asistencia",
-      "titulo": "Informe de asistencia — Oportunidades de innovación",
-      "descripcion": "Informe de asistencia del entrenamiento de oportunidades de innovación y sofisticación.",
-      "categoria": "Oportunidades de innovación y sofisticación",
-      "subcategoria": "Informe de asistencia",
-      "tipo": "csv",
-      "ruta": "documentos/oportunidades-innovacion/Entrenamiento Oportunidades de innovación y sofisticación - Visión Circular - Informe de asistencia 10-14-26.csv"
-    },
-    {
       "id": "bootcamp-modelo-negocio-duplicado",
       "titulo": "Modelo de Negocio de Impacto y Escalabilidad — copia adicional",
       "descripcion": "Copia adicional incluida en la carpeta original del entrenamiento.",
@@ -630,78 +328,6 @@
       "ruta": "documentos/bootcamp/modelo-negocio/Modelo de Negocio de Impacto y Escalables (1).pdf"
     },
     {
-      "id": "bootcamp-modelo-negocio-asistencia-1",
-      "titulo": "Asistencia — Modelo de negocio, parte 1",
-      "descripcion": "Informe de asistencia de la primera parte del entrenamiento.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 1 · Modelo de negocio de impacto",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/modelo-negocio/Bootcamp fortalecimiento VC- Modelo de negocio de Impacto y escalabilidad Parte 1 - Informe de asistencia 8-26-26.csv"
-    },
-    {
-      "id": "bootcamp-modelo-negocio-asistencia-2",
-      "titulo": "Asistencia — Modelo de negocio, parte 2",
-      "descripcion": "Informe de asistencia de la segunda parte del entrenamiento.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 1 · Modelo de negocio de impacto",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/modelo-negocio/Bootcamp fortalecimiento VC- Modelo de negocio de Impacto y escalabilidad Parte 2 - Informe de asistencia 8-28-26.csv"
-    },
-    {
-      "id": "bootcamp-fundraising-asistencia-1",
-      "titulo": "Asistencia — Fundraising, parte 1",
-      "descripcion": "Informe de asistencia de la primera parte del entrenamiento de Fundraising.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 2 · Fundraising",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/fundraising/Bootcamp fortalecimiento VC- Fundraising Parte 1 - Informe de asistencia 9-02-26.csv"
-    },
-    {
-      "id": "bootcamp-fundraising-asistencia-2",
-      "titulo": "Asistencia — Fundraising, parte 2",
-      "descripcion": "Informe de asistencia de la segunda parte del entrenamiento de Fundraising.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 2 · Fundraising",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/fundraising/Bootcamp fortalecimiento VC- Fundraising Parte 2 - Informe de asistencia 9-04-26.csv"
-    },
-    {
-      "id": "bootcamp-medicion-asistencia-1",
-      "titulo": "Asistencia — Medición de Impacto, parte 1",
-      "descripcion": "Informe de asistencia de la primera parte del entrenamiento.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 3 · Medición de impacto",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/medicion-impacto/Bootcamp fortalecimiento VC- Medición de Impacto Parte 1 - Informe de asistencia 9-09-26.csv"
-    },
-    {
-      "id": "bootcamp-medicion-asistencia-2",
-      "titulo": "Asistencia — Medición de Impacto, parte 2",
-      "descripcion": "Informe de asistencia de la segunda parte del entrenamiento.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 3 · Medición de impacto",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/medicion-impacto/Bootcamp fortalecimiento VC - Medición de Impacto- Parte 2 - Informe de asistencia 9-11-26.csv"
-    },
-    {
-      "id": "bootcamp-narrativa-asistencia-1",
-      "titulo": "Asistencia — Comunicación y Narrativa, parte 1",
-      "descripcion": "Informe de asistencia de la primera parte del entrenamiento.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 4 · Comunicación y narrativa",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/comunicacion-narrativa/Bootcamp fortalecimiento VC- Comunicación y Narrativa de Impacto Parte 1 - Informe de asistencia 9-17-26.csv"
-    },
-    {
-      "id": "bootcamp-narrativa-asistencia-2",
-      "titulo": "Asistencia — Comunicación y Narrativa, parte 2",
-      "descripcion": "Informe de asistencia de la segunda parte del entrenamiento.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Entrenamiento 4 · Comunicación y narrativa",
-      "tipo": "csv",
-      "ruta": "documentos/bootcamp/comunicacion-narrativa/Bootcamp fortalecimiento VC- Comunicación y Narrativa de Impacto- Parte 2 - Informe de asistencia 9-18-26.csv"
-    },
-    {
       "id": "bootcamp-cronograma-mentores",
       "titulo": "Cronograma del Bootcamp y asignación de mentores",
       "descripcion": "Cronograma y asignación de mentores del Bootcamp de Fortalecimiento.",
@@ -709,24 +335,6 @@
       "subcategoria": "Cronogramas y recursos adicionales",
       "tipo": "xlsx",
       "ruta": "documentos/bootcamp/recursos-adicionales/Cronograma Bootcamp_Asignación mentores.xlsx"
-    },
-    {
-      "id": "bootcamp-resultados-satisfaccion",
-      "titulo": "Resultados de satisfacción del Bootcamp",
-      "descripcion": "Soporte de resultados de satisfacción del Bootcamp Construye Visión Circular.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Cronogramas y recursos adicionales",
-      "tipo": "xlsx",
-      "ruta": "documentos/bootcamp/recursos-adicionales/Soporte_Resultados_Satisfaccion_Bootcamp_Construye_Vision_Circular.xlsx"
-    },
-    {
-      "id": "bootcamp-matriz-asistencia",
-      "titulo": "Matriz consolidada de asistencia del Bootcamp",
-      "descripcion": "Consolidado de asistencia por iniciativa y por sesión para las ocho sesiones del Bootcamp.",
-      "categoria": "Bootcamp Fortalecimiento",
-      "subcategoria": "Cronogramas y recursos adicionales",
-      "tipo": "xlsx",
-      "ruta": "documentos/bootcamp/recursos-adicionales/Matriz_Asistencia_Bootcamp_Construye_Vision_Circular_Ajustada.xlsx"
     },
     {
       "id": "innovacion-abierta-grabacion",
@@ -782,7 +390,7 @@
       "tipo": "mp4",
       "videoRef": "modelo-negocio-2",
       "fecha": "2026-08-28",
-      "duracionMinutos": 89,
+      "duracionMinutos": 89.0,
       "tamanoBytes": 560339611,
       "codecVideo": "h264",
       "codecAudio": "aac",
@@ -849,40 +457,43 @@
       "estado": "acceso_seguro_activo"
     },
     {
-      "id": "bootcamp-estructuracion-financiera",
-      "titulo": "Entrenamiento de Estructuración Financiera — Visión Circular ANDI 2026",
+      "id": "entrenamientos-estructuracion-financiera",
+      "titulo": "Entrenamiento de estructuración financiera — Visión Circular ANDI 2026",
       "descripcion": "Material PDF del entrenamiento de estructuración financiera.",
       "categoria": "Entrenamientos del proceso de acompañamiento",
       "subcategoria": "Estructuración financiera",
       "tipo": "pdf",
-      "ruta": "documentos/bootcamp/estructuracion-financiera/Entrenamiento Estructuración Financiera - Visión Circular ANDI 2026.pdf"
+      "ruta": "documentos/entrenamientos/estructuracion-financiera/Entrenamiento Estructuración Financiera - Visión Circular ANDI 2026 FMP.pdf"
     },
     {
-      "id": "bootcamp-propiedad-intelectual",
-      "titulo": "Propiedad intelectual y contratos de inversión",
+      "id": "entrenamientos-propiedad-intelectual",
+      "titulo": "Propiedad intelectual y contratos de inversión — Visión Circular",
       "descripcion": "Material PDF del entrenamiento sobre propiedad intelectual y contratos de inversión.",
       "categoria": "Entrenamientos del proceso de acompañamiento",
       "subcategoria": "Propiedad intelectual y contratos de inversión",
       "tipo": "pdf",
-      "ruta": "documentos/bootcamp/propiedad-intelectual/Propiedad intelectual y contratos de inversión - Visión Circular.pdf"
+      "ruta": "documentos/entrenamientos/propiedad-intelectual/Propiedad intelectual y contratos de inversión · Visión Circular v2.pdf"
     },
     {
-      "id": "bootcamp-estructuracion-financiera-grabacion",
+      "id": "entrenamientos-estructuracion-financiera-grabacion",
       "titulo": "Grabación — Estructuración Financiera",
-      "descripcion": "Video de YouTube del entrenamiento de estructuración financiera.",
+      "descripcion": "Grabación del entrenamiento de estructuración financiera.",
       "categoria": "Entrenamientos del proceso de acompañamiento",
       "subcategoria": "Estructuración financiera",
       "tipo": "youtube",
-      "videoUrl": "https://youtu.be/LKB9qdUHt10"
+      "videoUrl": "https://youtu.be/LKB9qdUHt10",
+      "fecha": "2026-11-20"
     },
     {
-      "id": "bootcamp-propiedad-intelectual-grabacion",
+      "id": "entrenamientos-propiedad-intelectual-grabacion",
       "titulo": "Grabación — Propiedad intelectual y contratos de inversión",
-      "descripcion": "Video de YouTube del entrenamiento sobre propiedad intelectual y contratos de inversión.",
+      "descripcion": "Grabación del entrenamiento de propiedad intelectual y contratos de inversión.",
       "categoria": "Entrenamientos del proceso de acompañamiento",
       "subcategoria": "Propiedad intelectual y contratos de inversión",
       "tipo": "youtube",
-      "videoUrl": "https://youtu.be/spPSifDBc9c"
+      "videoUrl": "https://youtu.be/spPSifDBc9c",
+      "fecha": "2026-10-28"
     }
   ]
 }
+
