@@ -767,7 +767,7 @@ tbody tr:hover{background:#FFFDF8}
   </div>
 </div>
 
-<script src="../vc-session-hours.js"></script>
+<script src="../vc-session-hours.js?v=2"></script>
 <script>
 const CONFIG = {
   endpoint: 'https://defaultc06fb5591b684b84a14f47d0d837a5.ab.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/fa6c958a049e43919cb6a0946789c970/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=OvSwHW35AZx6Vji2AYt4VsmrqFRAcV_uivpX1TXlkZ8',
@@ -1101,12 +1101,12 @@ function openBitacoras(id){
   const ordinalById = new Map(chronological.map((b,i)=>[String(v(b,['BitacoraID','BitácoraID','bitacoraId','ID']) || `__${i}`), i+1]));
   const html = chronological.slice().reverse().map((b,i)=>{
     const files = filesForBitacora(c,b);
-    const duration = vcSessionHours.sessionSeconds(files);
     const fecha = v(b,['Fecha de la sesión','FechaSesion','field_4']);
     const mentor = v(b,['Nombre del mentor','Nombre del mentor\n','Mentor','field_5']) || 'Sin mentor';
     const avances = v(b,['Avances de la sesión','Avances','field_6']);
     const compromisos = v(b,['Compromisos y próximos pasos','Compromisos','field_7']);
     const bid = v(b,['BitacoraID','BitácoraID','bitacoraId','ID']);
+    const duration = vcSessionHours.sessionSeconds(files, bid, mentor);
     const ordinal = ordinalById.get(String(bid)) || (chronological.length - i);
     return `
       <article class="bitacora-card">
