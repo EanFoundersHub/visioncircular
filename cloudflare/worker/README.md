@@ -1,8 +1,6 @@
-# Gateway de videos con bucket privado
+# Gateway multimedia con bucket R2 privado
 
-Worker de Cloudflare que reproduce de forma anónima las nueve grabaciones
-autorizadas del bucket R2 `vision-circular-videos`. El bucket permanece privado:
-no necesita `r2.dev`, dominio público ni credenciales en el navegador.
+Worker de Cloudflare que reproduce las nueve grabaciones autorizadas y sirve los 30 originales multimedia de la sección Rueda de Conexiones (14 HEIC, 3 JPEG y 13 MOV). El bucket R2 `vision-circular-videos` permanece privado; el Worker transmite los objetos permitidos.
 
 El acceso al Worker no es exclusivo del equipo. Cualquier persona que conozca o
 descubra un identificador autorizado puede reproducir ese video.
@@ -10,7 +8,8 @@ descubra un identificador autorizado puede reproducir ese video.
 ## Seguridad
 
 - `VIDEOS`: binding privado al bucket R2.
-- Lista explícita de nueve identificadores públicos aceptados por el Worker.
+- Lista explícita de nueve identificadores de video y 30 identificadores de galería aceptados por el Worker.
+- Las rutas `/asset/{id}` y `/preview/{id}` exponen esos archivos sin autenticación para la biblioteca pública; los 14 previews HEIC se almacenan como JPEG derivados.
 - `VIDEO_MAP`: mapa privado entre referencias públicas y claves de objetos R2.
 - `VIDEO_OVERRIDES`: altas y correcciones privadas que prevalecen sobre el mapa
   original, sin publicar nombres internos en GitHub.
