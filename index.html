@@ -2414,7 +2414,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
 
 <div class="fh-toast" id="toast">listo</div>
 
-<script src="./vc-session-hours.js"></script>
+<script src="./vc-session-hours.js?v=2"></script>
 <script>
 
 // Visión Circular consulta prediagnóstico y bitácoras en tiempo real mediante Power Automate.
@@ -3871,7 +3871,7 @@ function selectBitaSession(num) {
   content.appendChild(headerEl);
 
   const associatedFiles = findAssociatedFilesForBitacora(bita);
-  const recordedSeconds = vcSessionHours.sessionSeconds(associatedFiles);
+  const recordedSeconds = vcSessionHours.sessionSeconds(associatedFiles, getBitacoraBackendId(bita), mentor);
   hL.appendChild(el('div', { class: 'fh-bita-header-meta',
     text: recordedSeconds ? 'Duración registrada · ' + vcSessionHours.format(recordedSeconds) : 'Duración pendiente de verificar' }));
   const recording = findRecordingForBitacora(bita);
