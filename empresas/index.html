@@ -76,7 +76,7 @@
       <button class="tab active" type="button" data-tab="resumen" aria-current="page">Mi progreso</button>
       <button class="tab" type="button" data-tab="bitacoras">Bitácoras</button>
       <button class="tab" type="button" data-tab="archivos">Todos los archivos</button>
-      <button class="tab" type="button" id="biblioteca">Repositorio entrenamientos</button>
+      <a class="tab" href="../admin/documentos.html?vista=empresa" target="_blank" rel="noopener noreferrer">Repositorio entrenamientos</a>
     </nav>
     <section id="pane-resumen">
       <section class="panel"><h2>Entregables de Mentoría</h2><p class="sub">Línea Base, Plan de Trabajo Individual y evidencias de los cuatro hitos establecidos.</p><div class="grid" id="mentor-progress"></div></section>
@@ -220,7 +220,6 @@ function select(tab){
 document.querySelectorAll('.tab[data-tab]').forEach(btn=>btn.addEventListener('click',()=>select(btn.dataset.tab)));
 qs('search-bitas').addEventListener('input',renderBitas);
 qs('search-files').addEventListener('input',renderFiles);
-qs('biblioteca').addEventListener('click',()=>{location.href='./biblioteca.html#acceso='+encodeURIComponent(token)});
 function error(message){const st=qs('state');st.textContent=message;st.classList.add('error')}
 async function load(){
   if(!token){error('No encontramos el enlace de acceso de tu empresa. Solicita tu enlace individual al equipo de Visión Circular.');return}
