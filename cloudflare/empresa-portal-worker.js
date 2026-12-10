@@ -7,11 +7,11 @@
  * El acceso se decide en el servidor por el slug firmado, NO por una query empresaId.
  */
 const EMPRESAS = Object.freeze({
-  plastiroad:{id:1,label:'Plastiroad'},
-  reusalo:{id:2,label:'Reusalo Tech 4.0'},
+  plastiroad:{id:1,label:'Plasticaribe'},
+  reusalo:{id:2,label:'Reúsalo'},
   homeko:{id:3,label:'Homeko'},
-  sorter:{id:4,label:'Sórter'},
-  sweven:{id:5,label:'Sweven'}
+  sorter:{id:4,label:'Biocirculo'},
+  sweven:{id:5,label:'Conceptos Plásticos'}
 });
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
@@ -82,7 +82,7 @@ export default {
       catch{return json({error:'Enlace no válido o caducado'},401,cors);}
       try{
         const upstream=await fetch(env.CONSULTAR_EMPRESA_URL,{
-          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({empresaId:business.id}),redirect:'error',cache:'no-store'
+          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({empresaId:business.id}),redirect:'manual',cache:'no-store'
         });
         if(!upstream.ok)return json({error:'No se pudo consultar el seguimiento de esta empresa'},502,cors);
         const data=await upstream.json();
