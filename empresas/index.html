@@ -2113,6 +2113,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
           <div class="vc-named-hito-list" id="vc-advisor-named-hitos"></div>
         </div>
       </section>
+      <section class="fh-bita-header" id="vc-company-hours" aria-label="Horas por mentor"></section>
       <div class="fh-bita-tabs" id="bita-tabs"></div>
       <div id="bita-content"></div>
     </div>
@@ -2122,6 +2123,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
 </main>
 
 <script src="./config.js"></script>
+<script src="../vc-session-hours.js?v=2"></script>
 <script>
 
 let data = { prediagnostico: null, bitacoras: [], archivos: [], cedula: null, empresaId: null, empresaConsulta: null, filename: null, consumedKeys: new Set() };
@@ -2686,6 +2688,20 @@ function renderBitacoras() {
   });
 
   const visibleBitacoras = showAll ? data.bitacoras : data.bitacoras.filter(row => getBitacoraType(row) === activeBitaType);
+  const hoursPanel = document.getElementById('vc-company-hours');
+  const totals = vcSessionHours.summarize(visibleBitacoras, findAssociatedFilesForBitacora,
+    row => pick(row, ['Nombre del mentor', 'Mentor', 'field_5'], { consume: false }),
+    row => normalizeBackendId(getBitacoraBackendId(row)));
+  hoursPanel.style.display = totals.length ? '' : 'none';
+  hoursPanel.replaceChildren();
+  if (totals.length) {
+    const copy = el('div', { class: 'fh-bita-header-l' });
+    copy.appendChild(el('div', { class: 'fh-bita-header-title', text: 'Horas por mentor' }));
+    for (const total of totals) {
+      copy.appendChild(el('div', { class: 'fh-bita-header-meta', text: total.mentor + ' · ' + vcSessionHours.label(total) }));
+    }
+    hoursPanel.appendChild(copy);
+  }
 
   if (!visibleBitacoras.length) {
     tabsEl.style.display = 'none';
@@ -2866,6 +2882,9 @@ function selectBitaSession(num) {
     class: 'fh-bita-header-meta',
     text: `${responsableLabel}: ${mentor}`
   }));
+  const seconds = vcSessionHours.sessionSeconds(findAssociatedFilesForBitacora(bita), getBitacoraBackendId(bita), mentor);
+  hL.appendChild(el('div', { class: 'fh-bita-header-meta',
+    text: seconds ? 'Duración registrada · ' + vcSessionHours.format(seconds) : 'Duración pendiente de verificar' }));
   headerEl.appendChild(hL);
   content.appendChild(headerEl);
 
@@ -3072,6 +3091,7 @@ async function loadCompany() {
     const answers = Array.isArray(body.prediagnostico) ? body.prediagnostico : [];
     data.empresaConsulta = body.empresa;
     data.archivos = body.archivos.filter(attached);
+    await vcSessionHours.indexFiles(data.archivos, fileName);
     data.bitacoras = body.bitacoras;
     data.prediagnostico = Object.fromEntries(answers.map(row => [row.pregunta, row.respuesta]));
     renderBanner();
