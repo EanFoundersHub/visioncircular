@@ -86,9 +86,14 @@ export default {
         });
         if(!upstream.ok)return json({error:'No se pudo consultar el seguimiento de esta empresa'},502,cors);
         const data=await upstream.json();
+        if(data?.ok===false)return json({error:'No se encontró el seguimiento de esta empresa'},404,cors);
+        const prediagnostico=(Array.isArray(data?.prediagnostico)?data.prediagnostico:[])
+          .slice().sort((a,b)=>Number(a?.Orden||0)-Number(b?.Orden||0))
+          .filter(row=>String(row?.Pregunta||'').trim()&&String(row?.Respuesta??'').trim())
+          .map(row=>({pregunta:String(row.Pregunta),respuesta:String(row.Respuesta)}));
         // Nunca devolver la lista de empresas ni datos de otras organizaciones.
         return json({
-          empresaId:business.id,empresa:business.label,
+          empresaId:business.id,empresa:business.label,prediagnostico,
           bitacoras:Array.isArray(data.bitacoras)?data.bitacoras:[],
           archivos:Array.isArray(data.archivos)?data.archivos:[]
         },200,cors);
