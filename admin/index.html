@@ -729,6 +729,11 @@ tbody tr:hover{background:#FFFDF8}
 
   <div id="errors"></div>
 
+  <details class="metric" id="mentor-hours-panel" style="margin-bottom:16px" open>
+    <summary class="metric-label">Horas registradas por mentor o asesor</summary>
+    <div class="metric-note" id="mentor-hours-list">Cargando…</div>
+  </details>
+
   <section class="table-wrap">
     <table>
       <thead>
@@ -762,6 +767,7 @@ tbody tr:hover{background:#FFFDF8}
   </div>
 </div>
 
+<script src="../vc-session-hours.js"></script>
 <script>
 const CONFIG = {
   endpoint: 'https://defaultc06fb5591b684b84a14f47d0d837a5.ab.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/fa6c958a049e43919cb6a0946789c970/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=OvSwHW35AZx6Vji2AYt4VsmrqFRAcV_uivpX1TXlkZ8',
@@ -939,6 +945,7 @@ async function fetchCompany(def){
   });
   if(!res.ok) throw new Error(`${def.label}: Power Automate respondió ${res.status}`);
   const remote = await res.json();
+  await vcSessionHours.indexFiles(Array.isArray(remote?.archivos) ? remote.archivos : [], fileName);
   return {
     id:def.id,
     label:def.label,
@@ -1037,6 +1044,15 @@ function updateMetrics(){
   $('#m-linea').textContent = `${linea}/${n}`;
   $('#m-plan').textContent = `${plan}/${n}`;
   $('#m-bitas').textContent = bitas;
+  const sessions = state.companies.flatMap(company => company.bitacoras.map(bita => ({ company, bita })));
+  const totals = vcSessionHours.summarize(sessions,
+    ({ company, bita }) => filesForBitacora(company, bita),
+    ({ bita }) => v(bita, ['Nombre del mentor', 'Mentor', 'field_5']),
+    ({ bita }) => numId(v(bita, ['BitacoraID', 'BitácoraID', 'bitacoraId', 'ID'])));
+  $('#mentor-hours-list').innerHTML = totals.length
+    ? totals.map(total => '<div class="file-row"><strong>' + esc(total.mentor) + '</strong><span>' +
+      esc(vcSessionHours.label(total)) + '</span></div>').join('')
+    : 'No hay sesiones disponibles para calcular horas.';
 }
 
 function openModal(title, eyebrow, html){
@@ -1085,6 +1101,7 @@ function openBitacoras(id){
   const ordinalById = new Map(chronological.map((b,i)=>[String(v(b,['BitacoraID','BitácoraID','bitacoraId','ID']) || `__${i}`), i+1]));
   const html = chronological.slice().reverse().map((b,i)=>{
     const files = filesForBitacora(c,b);
+    const duration = vcSessionHours.sessionSeconds(files);
     const fecha = v(b,['Fecha de la sesión','FechaSesion','field_4']);
     const mentor = v(b,['Nombre del mentor','Nombre del mentor\n','Mentor','field_5']) || 'Sin mentor';
     const avances = v(b,['Avances de la sesión','Avances','field_6']);
@@ -1097,6 +1114,7 @@ function openBitacoras(id){
           <div>
             <div class="bitacora-title">Bitácora ${esc(ordinal)}</div>
             <div class="bitacora-meta">${esc(formatDate(fecha))} · ${esc(mentor)}</div>
+            <div class="bitacora-meta">${duration ? `Duración registrada · ${vcSessionHours.format(duration)}` : 'Duración pendiente de verificar'}</div>
           </div>
           <span class="pill ${files.length?'ok':'empty'}">${files.length} archivo(s)</span>
         </div>
