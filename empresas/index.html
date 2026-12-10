@@ -74,6 +74,7 @@
     </div>
     <nav class="tabs" aria-label="Secciones del portal">
       <button class="tab active" type="button" data-tab="resumen" aria-current="page">Mi progreso</button>
+      <button class="tab" type="button" data-tab="prediagnostico">Prediagnóstico</button>
       <button class="tab" type="button" data-tab="bitacoras">Bitácoras</button>
       <button class="tab" type="button" data-tab="archivos">Todos los archivos</button>
       <a class="tab" href="../admin/documentos.html?vista=empresa" target="_blank" rel="noopener noreferrer">Repositorio entrenamientos</a>
@@ -82,6 +83,9 @@
       <section class="panel"><h2>Entregables de Mentoría</h2><p class="sub">Línea Base, Plan de Trabajo Individual y evidencias de los cuatro hitos establecidos.</p><div class="grid" id="mentor-progress"></div></section>
       <section class="panel"><h2>Asesoría Comercial</h2><p class="sub">Plan de Trabajo e hitos particulares de asesoría comercial.</p><div class="grid" id="commercial-progress"></div></section>
       <section class="panel"><h2>Asesoría Financiera</h2><p class="sub">Plan de Trabajo e hitos particulares de asesoría financiera.</p><div class="grid" id="financial-progress"></div></section>
+    </section>
+    <section id="pane-prediagnostico" class="panel" hidden>
+      <h2>Prediagnóstico</h2><div class="grid" id="prediagnostico-list"></div>
     </section>
     <section id="pane-bitacoras" class="panel" hidden>
       <h2>Historial de bitácoras</h2><p class="sub">Sesiones registradas por mentores y asesores. Este portal no permite modificarlas.</p>
@@ -111,7 +115,7 @@ function attached(f){return norm(v(f,['Estado','estado']))==='asociado'}
 function fileType(f){return v(f,['TipoArchivo','tipoArchivo'])}
 function fileName(f){return v(f,['NombreArchivo','Title','{Name}'])||'Archivo sin nombre'}
 function safeUrl(f){
-  let url=v(f,['WebUrl','webUrl','UrlArchivo','URL','LinkArchivo']);
+  let url=v(f,['SharingUrl','sharingUrl','WebUrl','webUrl','UrlArchivo','URL','LinkArchivo']);
   if(!url){
     let path=v(f,['RutaArchivo','rutaArchivo']).replace(/^\/+/, '').replace(/^Documents\//i,'');
     if(path && !path.includes('..') && !path.includes('\\')){
@@ -209,7 +213,7 @@ function renderFiles(){
   rows.forEach(f=>list.appendChild(fileCard(f)));
 }
 function select(tab){
-  for(const name of ['resumen','bitacoras','archivos']){
+  for(const name of ['resumen','prediagnostico','bitacoras','archivos']){
     const active=name===tab;
     qs('pane-'+name).hidden=!active;
     const btn=document.querySelector('.tab[data-tab="'+name+'"]');
@@ -236,6 +240,14 @@ async function load(){
     qs('stat-files').textContent=String(state.archivos.length);
     qs('stat-bitas').textContent=String(state.bitacoras.length);
     qs('stat-plans').textContent=String(new Set(state.archivos.filter(f=>norm(fileType(f)).includes('plan de trabajo')).map(f=>fileType(f))).size);
+    const diagnosis=qs('prediagnostico-list');
+    const entries=Array.isArray(body.prediagnostico)?body.prediagnostico:[];
+    if(!entries.length) diagnosis.appendChild(el('p','empty','No hay respuestas de prediagnóstico disponibles.'));
+    for(const item of entries){
+      const card=el('article','doc');
+      card.append(el('h3','',item.pregunta),el('p','',item.respuesta));
+      diagnosis.appendChild(card);
+    }
     renderProgress();renderBitas();renderFiles();
     qs('workspace').hidden=false;
     qs('state').hidden=true;
