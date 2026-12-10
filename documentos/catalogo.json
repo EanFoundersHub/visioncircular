@@ -13,10 +13,23 @@
           "descripcion": "Herramientas y metodologías para conectar retos empresariales con soluciones innovadoras.",
           "orden": 1,
           "submodulos": [
-            {"id": "sesion-principal", "titulo": "Sesión principal · 16/10/2026", "orden": 1, "recursos": [
-              {"id": "innovacion-abierta-grabacion", "orden": 1, "rol": "grabacion"},
-              {"id": "innovacion-abierta-presentacion", "orden": 2, "rol": "presentacion"}
-            ]}
+            {
+              "id": "sesion-principal",
+              "titulo": "Sesión principal · 16/10/2026",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "innovacion-abierta-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "innovacion-abierta-presentacion",
+                  "orden": 2,
+                  "rol": "presentacion"
+                }
+              ]
+            }
           ]
         },
         {
@@ -25,15 +38,48 @@
           "descripcion": "Información de mercado, consumidores y competencia para orientar decisiones empresariales.",
           "orden": 2,
           "submodulos": [
-            {"id": "etapa-1", "titulo": "Etapa 1 · 30/09/2026", "orden": 1, "recursos": [
-              {"id": "inteligencia-mercado-grabacion", "orden": 1, "rol": "grabacion"},
-              {"id": "inteligencia-mercado-presentacion", "orden": 2, "rol": "presentacion"},
-              {"id": "inteligencia-mercado-business-dynamics", "orden": 3, "rol": "consulta"},
-              {"id": "inteligencia-mercado-consumer-lifestyles", "orden": 4, "rol": "consulta"},
-              {"id": "inteligencia-mercado-consumer-types", "orden": 5, "rol": "consulta"},
-              {"id": "inteligencia-mercado-consumer-values", "orden": 6, "rol": "consulta"},
-              {"id": "inteligencia-mercado-income-expenditure", "orden": 7, "rol": "consulta"}
-            ]}
+            {
+              "id": "etapa-1",
+              "titulo": "Etapa 1 · 30/09/2026",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "inteligencia-mercado-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "inteligencia-mercado-presentacion",
+                  "orden": 2,
+                  "rol": "presentacion"
+                },
+                {
+                  "id": "inteligencia-mercado-business-dynamics",
+                  "orden": 3,
+                  "rol": "consulta"
+                },
+                {
+                  "id": "inteligencia-mercado-consumer-lifestyles",
+                  "orden": 4,
+                  "rol": "consulta"
+                },
+                {
+                  "id": "inteligencia-mercado-consumer-types",
+                  "orden": 5,
+                  "rol": "consulta"
+                },
+                {
+                  "id": "inteligencia-mercado-consumer-values",
+                  "orden": 6,
+                  "rol": "consulta"
+                },
+                {
+                  "id": "inteligencia-mercado-income-expenditure",
+                  "orden": 7,
+                  "rol": "consulta"
+                }
+              ]
+            }
           ]
         },
         {
@@ -42,11 +88,28 @@
           "descripcion": "Identificación y desarrollo de oportunidades para sofisticar productos, servicios y modelos de negocio.",
           "orden": 3,
           "submodulos": [
-            {"id": "sesion-principal", "titulo": "Sesión principal · 14/10/2026", "orden": 1, "recursos": [
-              {"id": "oportunidades-innovacion-grabacion", "orden": 1, "rol": "grabacion"},
-              {"id": "oportunidades-presentacion", "orden": 2, "rol": "presentacion"},
-              {"id": "oportunidades-link-taller", "orden": 3, "rol": "adicional"}
-            ]}
+            {
+              "id": "sesion-principal",
+              "titulo": "Sesión principal · 14/10/2026",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "oportunidades-innovacion-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "oportunidades-presentacion",
+                  "orden": 2,
+                  "rol": "presentacion"
+                },
+                {
+                  "id": "oportunidades-link-taller",
+                  "orden": 3,
+                  "rol": "adicional"
+                }
+              ]
+            }
           ]
         },
         {
@@ -55,10 +118,23 @@
           "descripcion": "Entrenamiento de estructuración financiera para empresas de Visión Circular y ANDI.",
           "orden": 4,
           "submodulos": [
-            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
-              {"id": "entrenamientos-estructuracion-financiera-grabacion", "orden": 1, "rol": "grabacion"},
-              {"id": "entrenamientos-estructuracion-financiera", "orden": 2, "rol": "presentacion"}
-            ]}
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "entrenamientos-estructuracion-financiera-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "entrenamientos-estructuracion-financiera",
+                  "orden": 2,
+                  "rol": "presentacion"
+                }
+              ]
+            }
           ]
         },
         {
@@ -67,10 +143,23 @@
           "descripcion": "Entrenamiento sobre propiedad intelectual y contratos de inversión para equipos de Visión Circular.",
           "orden": 5,
           "submodulos": [
-            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
-              {"id": "entrenamientos-propiedad-intelectual-grabacion", "orden": 1, "rol": "grabacion"},
-              {"id": "entrenamientos-propiedad-intelectual", "orden": 2, "rol": "presentacion"}
-            ]}
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "entrenamientos-propiedad-intelectual-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "entrenamientos-propiedad-intelectual",
+                  "orden": 2,
+                  "rol": "presentacion"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -87,16 +176,47 @@
           "descripcion": "Diseño y fortalecimiento de modelos de negocio con impacto y potencial de escalamiento.",
           "orden": 1,
           "submodulos": [
-            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
-              {"id": "bootcamp-modelo-negocio-duplicado", "orden": 1, "rol": "consulta"}
-            ]},
-            {"id": "parte-1", "titulo": "Parte 1 · 26/08/2026", "orden": 2, "recursos": [
-              {"id": "bootcamp-modelo-negocio-grabacion-1", "orden": 1, "rol": "grabacion"},
-              {"id": "bootcamp-modelo-negocio", "orden": 2, "rol": "presentacion"}
-            ]},
-            {"id": "parte-2", "titulo": "Parte 2 · 28/08/2026", "orden": 3, "recursos": [
-              {"id": "bootcamp-modelo-negocio-grabacion-2", "orden": 1, "rol": "grabacion"}
-            ]}
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "bootcamp-modelo-negocio-duplicado",
+                  "orden": 1,
+                  "rol": "consulta"
+                }
+              ]
+            },
+            {
+              "id": "parte-1",
+              "titulo": "Parte 1 · 26/08/2026",
+              "orden": 2,
+              "recursos": [
+                {
+                  "id": "bootcamp-modelo-negocio-grabacion-1",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "bootcamp-modelo-negocio",
+                  "orden": 2,
+                  "rol": "presentacion"
+                }
+              ]
+            },
+            {
+              "id": "parte-2",
+              "titulo": "Parte 2 · 28/08/2026",
+              "orden": 3,
+              "recursos": [
+                {
+                  "id": "bootcamp-modelo-negocio-grabacion-2",
+                  "orden": 1,
+                  "rol": "grabacion"
+                }
+              ]
+            }
           ]
         },
         {
@@ -105,15 +225,42 @@
           "descripcion": "Nuevas dinámicas de financiación para iniciativas de impacto social y ambiental.",
           "orden": 2,
           "submodulos": [
-            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
-              {"id": "bootcamp-fundraising-presentacion", "orden": 1, "rol": "presentacion"}
-            ]},
-            {"id": "parte-1", "titulo": "Parte 1 · 02/09/2026", "orden": 2, "recursos": [
-              {"id": "bootcamp-fundraising-grabacion", "orden": 1, "rol": "grabacion"}
-            ]},
-            {"id": "parte-2", "titulo": "Parte 2 · 04/09/2026", "orden": 3, "recursos": [
-              {"id": "bootcamp-fundraising-grabacion-2", "orden": 1, "rol": "grabacion"}
-            ]}
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "bootcamp-fundraising-presentacion",
+                  "orden": 1,
+                  "rol": "presentacion"
+                }
+              ]
+            },
+            {
+              "id": "parte-1",
+              "titulo": "Parte 1 · 02/09/2026",
+              "orden": 2,
+              "recursos": [
+                {
+                  "id": "bootcamp-fundraising-grabacion",
+                  "orden": 1,
+                  "rol": "grabacion"
+                }
+              ]
+            },
+            {
+              "id": "parte-2",
+              "titulo": "Parte 2 · 04/09/2026",
+              "orden": 3,
+              "recursos": [
+                {
+                  "id": "bootcamp-fundraising-grabacion-2",
+                  "orden": 1,
+                  "rol": "grabacion"
+                }
+              ]
+            }
           ]
         },
         {
@@ -122,15 +269,42 @@
           "descripcion": "Conceptos y herramientas para definir, medir y comunicar resultados de impacto.",
           "orden": 3,
           "submodulos": [
-            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
-              {"id": "bootcamp-medicion-impacto", "orden": 1, "rol": "presentacion"}
-            ]},
-            {"id": "parte-1", "titulo": "Parte 1 · 09/09/2026", "orden": 2, "recursos": [
-              {"id": "bootcamp-medicion-impacto-grabacion-1", "orden": 1, "rol": "grabacion"}
-            ]},
-            {"id": "parte-2", "titulo": "Parte 2 · 11/09/2026", "orden": 3, "recursos": [
-              {"id": "bootcamp-medicion-impacto-grabacion-2", "orden": 1, "rol": "grabacion"}
-            ]}
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "bootcamp-medicion-impacto",
+                  "orden": 1,
+                  "rol": "presentacion"
+                }
+              ]
+            },
+            {
+              "id": "parte-1",
+              "titulo": "Parte 1 · 09/09/2026",
+              "orden": 2,
+              "recursos": [
+                {
+                  "id": "bootcamp-medicion-impacto-grabacion-1",
+                  "orden": 1,
+                  "rol": "grabacion"
+                }
+              ]
+            },
+            {
+              "id": "parte-2",
+              "titulo": "Parte 2 · 11/09/2026",
+              "orden": 3,
+              "recursos": [
+                {
+                  "id": "bootcamp-medicion-impacto-grabacion-2",
+                  "orden": 1,
+                  "rol": "grabacion"
+                }
+              ]
+            }
           ]
         },
         {
@@ -139,15 +313,42 @@
           "descripcion": "Construcción de narrativas claras para comunicar el impacto de las iniciativas.",
           "orden": 4,
           "submodulos": [
-            {"id": "material-general", "titulo": "Material general", "orden": 1, "recursos": [
-              {"id": "bootcamp-comunicacion-narrativa", "orden": 1, "rol": "presentacion"}
-            ]},
-            {"id": "parte-1", "titulo": "Parte 1 · 17/09/2026", "orden": 2, "recursos": [
-              {"id": "bootcamp-comunicacion-narrativa-grabacion-1", "orden": 1, "rol": "grabacion"}
-            ]},
-            {"id": "parte-2", "titulo": "Parte 2 · 18/09/2026", "orden": 3, "recursos": [
-              {"id": "bootcamp-comunicacion-narrativa-grabacion-2", "orden": 1, "rol": "grabacion"}
-            ]}
+            {
+              "id": "material-general",
+              "titulo": "Material general",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "bootcamp-comunicacion-narrativa",
+                  "orden": 1,
+                  "rol": "presentacion"
+                }
+              ]
+            },
+            {
+              "id": "parte-1",
+              "titulo": "Parte 1 · 17/09/2026",
+              "orden": 2,
+              "recursos": [
+                {
+                  "id": "bootcamp-comunicacion-narrativa-grabacion-1",
+                  "orden": 1,
+                  "rol": "grabacion"
+                }
+              ]
+            },
+            {
+              "id": "parte-2",
+              "titulo": "Parte 2 · 18/09/2026",
+              "orden": 3,
+              "recursos": [
+                {
+                  "id": "bootcamp-comunicacion-narrativa-grabacion-2",
+                  "orden": 1,
+                  "rol": "grabacion"
+                }
+              ]
+            }
           ]
         },
         {
@@ -157,9 +358,192 @@
           "tipo": "complementario",
           "orden": 5,
           "submodulos": [
-            {"id": "recursos-adicionales", "titulo": "Cronograma y mentores", "orden": 1, "recursos": [
-              {"id": "bootcamp-cronograma-mentores", "orden": 1, "rol": "adicional"}
-            ]}
+            {
+              "id": "recursos-adicionales",
+              "titulo": "Cronograma y mentores",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "bootcamp-cronograma-mentores",
+                  "orden": 1,
+                  "rol": "adicional"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rueda-conexiones-vision-circular",
+      "titulo": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "descripcion": "Registro visual de la Rueda de Conexiones de Visión Circular.",
+      "orden": 3,
+      "modulos": [
+        {
+          "id": "galeria-visual",
+          "titulo": "Fotografías y videos",
+          "descripcion": "Galería visual de la jornada de conexiones.",
+          "orden": 1,
+          "tipo": "galeria",
+          "submodulos": [
+            {
+              "id": "jornada",
+              "titulo": "Registro visual",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "rueda-img-1185",
+                  "orden": 1,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1186",
+                  "orden": 2,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1187",
+                  "orden": 3,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1188",
+                  "orden": 4,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1189",
+                  "orden": 5,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1190",
+                  "orden": 6,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1191",
+                  "orden": 7,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1192",
+                  "orden": 8,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1193",
+                  "orden": 9,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1194",
+                  "orden": 10,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1195",
+                  "orden": 11,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1196",
+                  "orden": 12,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1197",
+                  "orden": 13,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1198",
+                  "orden": 14,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1199",
+                  "orden": 15,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1200",
+                  "orden": 16,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1201",
+                  "orden": 17,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1202",
+                  "orden": 18,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1203",
+                  "orden": 19,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1204",
+                  "orden": 20,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1205",
+                  "orden": 21,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1206",
+                  "orden": 22,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1243",
+                  "orden": 23,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1244",
+                  "orden": 24,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1245",
+                  "orden": 25,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-1254",
+                  "orden": 26,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-1255",
+                  "orden": 27,
+                  "rol": "grabacion"
+                },
+                {
+                  "id": "rueda-img-2995",
+                  "orden": 28,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-2998",
+                  "orden": 29,
+                  "rol": "foto"
+                },
+                {
+                  "id": "rueda-img-3010",
+                  "orden": 30,
+                  "rol": "foto"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -390,7 +774,7 @@
       "tipo": "mp4",
       "videoRef": "modelo-negocio-2",
       "fecha": "2026-08-28",
-      "duracionMinutos": 89.0,
+      "duracionMinutos": 89,
       "tamanoBytes": 560339611,
       "codecVideo": "h264",
       "codecAudio": "aac",
@@ -493,7 +877,323 @@
       "tipo": "youtube",
       "videoUrl": "https://youtu.be/spPSifDBc9c",
       "fecha": "2026-10-28"
+    },
+    {
+      "id": "rueda-img-1185",
+      "titulo": "IMG_1185.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1185"
+    },
+    {
+      "id": "rueda-img-1186",
+      "titulo": "IMG_1186.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1186"
+    },
+    {
+      "id": "rueda-img-1187",
+      "titulo": "IMG_1187.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1187"
+    },
+    {
+      "id": "rueda-img-1188",
+      "titulo": "IMG_1188.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1188"
+    },
+    {
+      "id": "rueda-img-1189",
+      "titulo": "IMG_1189.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1189"
+    },
+    {
+      "id": "rueda-img-1190",
+      "titulo": "IMG_1190.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1190",
+      "workerPreviewRef": "img-1190"
+    },
+    {
+      "id": "rueda-img-1191",
+      "titulo": "IMG_1191.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1191",
+      "workerPreviewRef": "img-1191"
+    },
+    {
+      "id": "rueda-img-1192",
+      "titulo": "IMG_1192.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1192",
+      "workerPreviewRef": "img-1192"
+    },
+    {
+      "id": "rueda-img-1193",
+      "titulo": "IMG_1193.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1193"
+    },
+    {
+      "id": "rueda-img-1194",
+      "titulo": "IMG_1194.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1194"
+    },
+    {
+      "id": "rueda-img-1195",
+      "titulo": "IMG_1195.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1195"
+    },
+    {
+      "id": "rueda-img-1196",
+      "titulo": "IMG_1196.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1196"
+    },
+    {
+      "id": "rueda-img-1197",
+      "titulo": "IMG_1197.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1197",
+      "workerPreviewRef": "img-1197"
+    },
+    {
+      "id": "rueda-img-1198",
+      "titulo": "IMG_1198.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1198",
+      "workerPreviewRef": "img-1198"
+    },
+    {
+      "id": "rueda-img-1199",
+      "titulo": "IMG_1199.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1199"
+    },
+    {
+      "id": "rueda-img-1200",
+      "titulo": "IMG_1200.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1200",
+      "workerPreviewRef": "img-1200"
+    },
+    {
+      "id": "rueda-img-1201",
+      "titulo": "IMG_1201.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1201",
+      "workerPreviewRef": "img-1201"
+    },
+    {
+      "id": "rueda-img-1202",
+      "titulo": "IMG_1202.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1202",
+      "workerPreviewRef": "img-1202"
+    },
+    {
+      "id": "rueda-img-1203",
+      "titulo": "IMG_1203.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1203",
+      "workerPreviewRef": "img-1203"
+    },
+    {
+      "id": "rueda-img-1204",
+      "titulo": "IMG_1204.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1204",
+      "workerPreviewRef": "img-1204"
+    },
+    {
+      "id": "rueda-img-1205",
+      "titulo": "IMG_1205.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1205",
+      "workerPreviewRef": "img-1205"
+    },
+    {
+      "id": "rueda-img-1206",
+      "titulo": "IMG_1206.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1206"
+    },
+    {
+      "id": "rueda-img-1243",
+      "titulo": "IMG_1243.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1243",
+      "workerPreviewRef": "img-1243"
+    },
+    {
+      "id": "rueda-img-1244",
+      "titulo": "IMG_1244.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1244",
+      "workerPreviewRef": "img-1244"
+    },
+    {
+      "id": "rueda-img-1245",
+      "titulo": "IMG_1245.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1245"
+    },
+    {
+      "id": "rueda-img-1254",
+      "titulo": "IMG_1254.HEIC",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "heic",
+      "mediaKind": "image",
+      "workerAssetRef": "img-1254",
+      "workerPreviewRef": "img-1254"
+    },
+    {
+      "id": "rueda-img-1255",
+      "titulo": "IMG_1255.MOV",
+      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "mov",
+      "mediaKind": "video",
+      "workerAssetRef": "img-1255"
+    },
+    {
+      "id": "rueda-img-2995",
+      "titulo": "IMG_2995.jpeg",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "jpeg",
+      "mediaKind": "image",
+      "workerAssetRef": "img-2995",
+      "workerPreviewRef": "img-2995"
+    },
+    {
+      "id": "rueda-img-2998",
+      "titulo": "IMG_2998.jpeg",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "jpeg",
+      "mediaKind": "image",
+      "workerAssetRef": "img-2998",
+      "workerPreviewRef": "img-2998"
+    },
+    {
+      "id": "rueda-img-3010",
+      "titulo": "IMG_3010.jpeg",
+      "descripcion": "Fotografía de la Rueda de Conexiones Visión Circular.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Registro visual",
+      "tipo": "jpeg",
+      "mediaKind": "image",
+      "workerAssetRef": "img-3010",
+      "workerPreviewRef": "img-3010"
     }
   ]
 }
-

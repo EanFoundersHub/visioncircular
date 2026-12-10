@@ -9,6 +9,39 @@ const PUBLIC_VIDEO_REFS = new Set([
   'comunicacion-narrativa-1', 'comunicacion-narrativa-2'
 ]);
 
+const GALLERY_ASSETS = Object.freeze({
+  'img-1185': { name: 'IMG_1185.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1185.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1186': { name: 'IMG_1186.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1186.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1187': { name: 'IMG_1187.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1187.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1188': { name: 'IMG_1188.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1188.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1189': { name: 'IMG_1189.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1189.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1190': { name: 'IMG_1190.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1190.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1190.jpg', contentType: 'image/heic' },
+  'img-1191': { name: 'IMG_1191.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1191.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1191.jpg', contentType: 'image/heic' },
+  'img-1192': { name: 'IMG_1192.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1192.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1192.jpg', contentType: 'image/heic' },
+  'img-1193': { name: 'IMG_1193.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1193.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1194': { name: 'IMG_1194.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1194.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1195': { name: 'IMG_1195.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1195.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1196': { name: 'IMG_1196.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1196.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1197': { name: 'IMG_1197.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1197.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1197.jpg', contentType: 'image/heic' },
+  'img-1198': { name: 'IMG_1198.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1198.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1198.jpg', contentType: 'image/heic' },
+  'img-1199': { name: 'IMG_1199.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1199.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1200': { name: 'IMG_1200.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1200.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1200.jpg', contentType: 'image/heic' },
+  'img-1201': { name: 'IMG_1201.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1201.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1201.jpg', contentType: 'image/heic' },
+  'img-1202': { name: 'IMG_1202.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1202.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1202.jpg', contentType: 'image/heic' },
+  'img-1203': { name: 'IMG_1203.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1203.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1203.jpg', contentType: 'image/heic' },
+  'img-1204': { name: 'IMG_1204.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1204.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1204.jpg', contentType: 'image/heic' },
+  'img-1205': { name: 'IMG_1205.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1205.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1205.jpg', contentType: 'image/heic' },
+  'img-1206': { name: 'IMG_1206.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1206.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1243': { name: 'IMG_1243.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1243.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1243.jpg', contentType: 'image/heic' },
+  'img-1244': { name: 'IMG_1244.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1244.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1244.jpg', contentType: 'image/heic' },
+  'img-1245': { name: 'IMG_1245.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1245.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-1254': { name: 'IMG_1254.HEIC', key: 'rueda-conexiones-20261210/originales/IMG_1254.HEIC', previewKey: 'rueda-conexiones-20261210/previews/IMG_1254.jpg', contentType: 'image/heic' },
+  'img-1255': { name: 'IMG_1255.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1255.MOV', previewKey: null, contentType: 'video/quicktime' },
+  'img-2995': { name: 'IMG_2995.jpeg', key: 'rueda-conexiones-20261210/originales/IMG_2995.jpeg', previewKey: 'rueda-conexiones-20261210/originales/IMG_2995.jpeg', contentType: 'image/jpeg' },
+  'img-2998': { name: 'IMG_2998.jpeg', key: 'rueda-conexiones-20261210/originales/IMG_2998.jpeg', previewKey: 'rueda-conexiones-20261210/originales/IMG_2998.jpeg', contentType: 'image/jpeg' },
+  'img-3010': { name: 'IMG_3010.jpeg', key: 'rueda-conexiones-20261210/originales/IMG_3010.jpeg', previewKey: 'rueda-conexiones-20261210/originales/IMG_3010.jpeg', contentType: 'image/jpeg' }
+});
+
 const authRequired = env => String(env.AUTH_REQUIRED).toLowerCase() === 'true';
 
 function videoMap(env) {
@@ -153,12 +186,38 @@ async function streamVideo(request, env, video) {
   return new Response(request.method === 'HEAD' ? null : object.body, { status: rangeHeader ? 206 : 200, headers });
 }
 
+async function streamGalleryAsset(request, env, ref, preview = false) {
+  const asset = GALLERY_ASSETS[ref];
+  const key = preview ? asset?.previewKey : asset?.key;
+  if (!asset || !key) return new Response('No encontrado', { status: 404, headers: securityHeaders('text/plain; charset=utf-8') });
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (!(await env.MEDIA_LIMITER.limit({ key: `media:gallery:${ip}` })).success) return new Response('Límite temporal alcanzado', { status: 429, headers: securityHeaders('text/plain; charset=utf-8') });
+  const rangeHeader = request.headers.get('Range');
+  if (rangeHeader && !/^bytes=\d*-\d*$/.test(rangeHeader)) return new Response('Rango no válido', { status: 416, headers: { ...securityHeaders('text/plain; charset=utf-8'), 'Accept-Ranges': 'bytes' } });
+  const object = request.method === 'HEAD' ? await env.VIDEOS.head(key) : await env.VIDEOS.get(key, rangeHeader ? { range: request.headers } : {});
+  if (!object) return new Response('No encontrado', { status: 404, headers: securityHeaders('text/plain; charset=utf-8') });
+  const contentType = preview ? 'image/jpeg' : asset.contentType;
+  const headers = new Headers({ 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-store', 'Content-Type': contentType, ETag: object.httpEtag });
+  object.writeHttpMetadata(headers);
+  headers.set('Content-Type', contentType);
+  if (request.url.includes('download=1')) headers.set('Content-Disposition', `attachment; filename="${asset.name}"`);
+  if (rangeHeader && object.range) {
+    headers.set('Content-Range', `bytes ${object.range.offset}-${object.range.offset + object.range.length - 1}/${object.size}`);
+    headers.set('Content-Length', String(object.range.length));
+  } else {
+    headers.set('Content-Length', String(object.size));
+  }
+  return new Response(request.method === 'HEAD' ? null : object.body, { status: rangeHeader ? 206 : 200, headers });
+}
+
 export default {
   async fetch(request, env) {
     try {
       if (!env.VIDEO_MAP || (authRequired(env) && (!env.ACCESS_CODE || !env.SESSION_SECRET))) return new Response('Servicio no configurado', { status: 503 });
       const url = new URL(request.url);
       if (request.method === 'POST' && url.pathname === '/auth') return authenticate(request, env);
+      if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/asset/')) return streamGalleryAsset(request, env, decodeURIComponent(url.pathname.slice(7)));
+      if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/preview/')) return streamGalleryAsset(request, env, decodeURIComponent(url.pathname.slice(9)), true);
       if (request.method === 'GET' && url.pathname === '/player') return player(request, env, url.searchParams.get('video') || '');
       if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/video/')) return streamVideo(request, env, decodeURIComponent(url.pathname.slice(7)));
       if (request.method === 'GET' && url.pathname === '/health') return new Response('ok', { headers: securityHeaders('text/plain; charset=utf-8') });
