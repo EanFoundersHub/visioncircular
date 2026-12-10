@@ -2159,6 +2159,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   @media(max-width:760px){.vc-required-grid{grid-template-columns:1fr}.vc-required-card{grid-template-columns:auto 1fr}.vc-required-action{grid-column:1/-1;width:100%}.vc-milestone-docs .vc-required-action{grid-column:1/-1;justify-self:stretch}.vc-reminder-actions{flex-direction:column-reverse}.vc-reminder-btn{width:100%}.vc-upload-frame-shell{width:100%;height:94vh;border-radius:18px}.vc-upload-frame-foot{align-items:stretch;flex-direction:column}.vc-upload-frame-actions{justify-content:stretch}.vc-upload-frame-btn{flex:1}}
 </style>
 
+<style>#vc-company-session-hours[hidden] { display: none; }</style>
 </head>
 
 <body>
@@ -2402,6 +2403,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
           <button type="button" class="vc-add-hito" id="vc-advisor-add-hito">+ Agregar otro hito</button>
         </div>
       </section>
+      <section class="fh-bita-header" id="vc-company-session-hours" aria-label="Horas por mentor en esta empresa" hidden></section>
       <div class="fh-bita-tabs" id="bita-tabs"></div>
       <div id="bita-content"></div>
     </div>
@@ -2412,6 +2414,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
 
 <div class="fh-toast" id="toast">listo</div>
 
+<script src="./vc-session-hours.js"></script>
 <script>
 
 // Visión Circular consulta prediagnóstico y bitácoras en tiempo real mediante Power Automate.
@@ -2833,6 +2836,8 @@ async function consultarEmpresa(empresaId) {
   }
 
   const remote = await response.json();
+  const archivos = Array.isArray(remote?.archivos) ? remote.archivos : [];
+  await vcSessionHours.indexFiles(archivos, file => vcArchivoValue(file, ['NombreArchivo', 'Title', '{Name}']));
 
   return {
     ok: remote?.ok !== false,
@@ -2840,7 +2845,7 @@ async function consultarEmpresa(empresaId) {
     cedula: cleanCedula(remote?.cedula || ''),
     prediagnostico: Array.isArray(remote?.prediagnostico) ? remote.prediagnostico : [],
     bitacoras: Array.isArray(remote?.bitacoras) ? remote.bitacoras : [],
-    archivos: Array.isArray(remote?.archivos) ? remote.archivos : []
+    archivos
   };
 }
 
@@ -3669,6 +3674,20 @@ function renderBitacoras() {
   });
 
   const visibleBitacoras = data.bitacoras.filter(row => getBitacoraType(row) === activeBitaType);
+  const hoursPanel = document.getElementById('vc-company-session-hours');
+  const totals = vcSessionHours.summarize(visibleBitacoras, findAssociatedFilesForBitacora,
+    row => pick(row, ['Nombre del mentor', 'Mentor', 'field_5'], { consume: false }),
+    row => normalizeBackendId(getBitacoraBackendId(row)));
+  hoursPanel.hidden = !totals.length;
+  hoursPanel.replaceChildren();
+  if (totals.length) {
+    const copy = el('div', { class: 'fh-bita-header-l' });
+    copy.appendChild(el('div', { class: 'fh-bita-header-title', text: 'Horas por mentor · ' + activeBitaType }));
+    for (const total of totals) {
+      copy.appendChild(el('div', { class: 'fh-bita-header-meta', text: total.mentor + ' · ' + vcSessionHours.label(total) }));
+    }
+    hoursPanel.appendChild(copy);
+  }
 
   if (!visibleBitacoras.length) {
     tabsEl.style.display = 'none';
@@ -3852,6 +3871,9 @@ function selectBitaSession(num) {
   content.appendChild(headerEl);
 
   const associatedFiles = findAssociatedFilesForBitacora(bita);
+  const recordedSeconds = vcSessionHours.sessionSeconds(associatedFiles);
+  hL.appendChild(el('div', { class: 'fh-bita-header-meta',
+    text: recordedSeconds ? 'Duración registrada · ' + vcSessionHours.format(recordedSeconds) : 'Duración pendiente de verificar' }));
   const recording = findRecordingForBitacora(bita);
   const supportFiles = findSupportFilesForBitacora(bita);
   const recordingBox = el('div', { class: 'vc-history-recording ' + (recording ? 'ok' : 'pending') });
