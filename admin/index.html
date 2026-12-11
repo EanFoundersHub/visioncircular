@@ -767,7 +767,7 @@ tbody tr:hover{background:#FFFDF8}
   </div>
 </div>
 
-<script src="../vc-session-hours.js?v=2"></script>
+<script src="../vc-session-hours.js?v=3"></script>
 <script>
 const CONFIG = {
   endpoint: 'https://defaultc06fb5591b684b84a14f47d0d837a5.ab.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/fa6c958a049e43919cb6a0946789c970/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=OvSwHW35AZx6Vji2AYt4VsmrqFRAcV_uivpX1TXlkZ8',
@@ -1050,7 +1050,8 @@ function updateMetrics(){
   const totals = vcSessionHours.summarize(sessions,
     ({ company, bita }) => filesForBitacora(company, bita),
     ({ bita }) => v(bita, ['Nombre del mentor', 'Mentor', 'field_5']),
-    ({ bita }) => numId(v(bita, ['BitacoraID', 'BitácoraID', 'bitacoraId', 'ID'])));
+    ({ bita }) => numId(v(bita, ['BitacoraID', 'BitácoraID', 'bitacoraId', 'ID'])),
+    ({ bita }) => bita);
   $('#mentor-hours-list').innerHTML = totals.length
     ? totals.map(total => '<div class="file-row"><strong>' + esc(total.mentor) + '</strong><span>' +
       esc(vcSessionHours.label(total)) + '</span></div>').join('')
@@ -1108,7 +1109,7 @@ function openBitacoras(id){
     const avances = v(b,['Avances de la sesión','Avances','field_6']);
     const compromisos = v(b,['Compromisos y próximos pasos','Compromisos','field_7']);
     const bid = v(b,['BitacoraID','BitácoraID','bitacoraId','ID']);
-    const duration = vcSessionHours.sessionSeconds(files, bid, mentor);
+    const duration = vcSessionHours.sessionSeconds(files, bid, mentor, b);
     const ordinal = ordinalById.get(String(bid)) || (chronological.length - i);
     return `
       <article class="bitacora-card">
@@ -1116,12 +1117,12 @@ function openBitacoras(id){
           <div>
             <div class="bitacora-title">Bitácora ${esc(ordinal)}</div>
             <div class="bitacora-meta">${esc(formatDate(fecha))} · ${esc(mentor)}</div>
-            <div class="bitacora-meta">${duration ? `Duración registrada · ${vcSessionHours.format(duration)}` : 'Duración pendiente de verificar'}</div>
+            <div class="bitacora-meta">${duration ? `${vcSessionHours.reportedSeconds(b) ? 'Horas impartidas' : 'Duración registrada'} · ${vcSessionHours.format(duration)}` : 'Duración pendiente de verificar'}</div>
           </div>
           <span class="pill ${files.length?'ok':'empty'}">${files.length} archivo(s)</span>
         </div>
         <div class="bitacora-preview">
-          <div class="field full"><div class="field-label">Avances de la sesión</div><div class="field-value">${esc(avances || 'Sin información registrada')}</div></div>
+          <div class="field full"><div class="field-label">Avances de la sesión</div><div class="field-value">${esc(vcSessionHours.cleanAdvances(avances) || 'Sin información registrada')}</div></div>
           <div class="field full"><div class="field-label">Compromisos y próximos pasos</div><div class="field-value">${esc(compromisos || 'Sin información registrada')}</div></div>
         </div>
         <div class="file-list">

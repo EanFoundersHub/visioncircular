@@ -2123,7 +2123,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
 </main>
 
 <script src="./config.js"></script>
-<script src="../vc-session-hours.js?v=2"></script>
+<script src="../vc-session-hours.js?v=3"></script>
 <script>
 
 let data = { prediagnostico: null, bitacoras: [], archivos: [], cedula: null, empresaId: null, empresaConsulta: null, filename: null, consumedKeys: new Set() };
@@ -2883,9 +2883,9 @@ function selectBitaSession(num) {
     class: 'fh-bita-header-meta',
     text: `${responsableLabel}: ${mentor}`
   }));
-  const seconds = vcSessionHours.sessionSeconds(findAssociatedFilesForBitacora(bita), getBitacoraBackendId(bita), mentor);
+  const seconds = vcSessionHours.sessionSeconds(findAssociatedFilesForBitacora(bita), getBitacoraBackendId(bita), mentor, bita);
   hL.appendChild(el('div', { class: 'fh-bita-header-meta',
-    text: seconds ? 'Duración registrada · ' + vcSessionHours.format(seconds) : 'Duración pendiente de verificar' }));
+    text: seconds ? (vcSessionHours.reportedSeconds(bita) ? 'Horas impartidas · ' : 'Duración registrada · ') + vcSessionHours.format(seconds) : 'Duración pendiente de verificar' }));
   headerEl.appendChild(hL);
   content.appendChild(headerEl);
 
@@ -2942,7 +2942,7 @@ function selectBitaSession(num) {
   if (idSec) content.appendChild(idSec);
 
   const seguimientoSec = bitaSection('✨', 'Seguimiento de la empresa', [
-    { label: 'Avances de la sesión', value: avances, callout: true },
+    { label: 'Avances de la sesión', value: vcSessionHours.cleanAdvances(avances), callout: true },
     { label: 'Compromisos y próximos pasos', value: tareas, callout: true }
   ], true);
   if (seguimientoSec) content.appendChild(seguimientoSec);

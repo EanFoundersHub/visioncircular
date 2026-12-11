@@ -67,7 +67,23 @@ const vcSessionHours = (() => {
     }));
   }
 
-  function sessionSeconds(files, bitacoraId, mentor) {
+  const hoursHeader = /^Horas impartidas: ([0-9]+(?:[.,][0-9]+)?)\r?\n\r?\n/;
+  const advances = session => String(session?.['Avances de la sesión'] ?? session?.['Avances de la sesion'] ?? session?.Avances ?? session?.field_6 ?? '');
+
+  function hoursToSeconds(value) {
+    const input = String(value ?? '').trim();
+    if (!/^[0-9]+(?:[.,][0-9]+)?$/.test(input)) return 0;
+    const seconds = Math.round(Number(input.replace(',', '.')) * 3600);
+    return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 0;
+  }
+
+  function reportedSeconds(session) {
+    return hoursToSeconds(advances(session).match(hoursHeader)?.[1]);
+  }
+
+  function sessionSeconds(files, bitacoraId, mentor, session) {
+    const reported = reportedSeconds(session);
+    if (reported) return reported;
     const person = mentorKey(mentor);
     if (/\bfelipe\b.*\bcaballero\b/.test(person)) return 0;
     const verified = verifiedSessions.get(String(Number(bitacoraId)));
@@ -76,7 +92,7 @@ const vcSessionHours = (() => {
     return files.reduce((maximum, file) => Math.max(maximum, secondsByFile.get(file) || 0), 0);
   }
 
-  function summarize(sessions, filesForSession, mentorForSession, idForSession) {
+  function summarize(sessions, filesForSession, mentorForSession, idForSession, bitacoraForSession = session => session) {
     const mentors = new Map();
     const seen = new Set();
     for (const session of sessions) {
@@ -87,7 +103,7 @@ const vcSessionHours = (() => {
       const key = /^carlos alejandro espejo (?:v|villarraga|villa)$/.test(mentorKey(mentor))
         ? 'carlos alejandro espejo' : mentorKey(mentor);
       const total = mentors.get(key) || { mentor, seconds: 0, matched: 0, total: 0 };
-      const seconds = sessionSeconds(filesForSession(session), id, mentor);
+      const seconds = sessionSeconds(filesForSession(session), id, mentor, bitacoraForSession(session));
       total.total++;
       total.matched += Number(seconds > 0);
       total.seconds += seconds;
@@ -107,5 +123,8 @@ const vcSessionHours = (() => {
     return duration + ' · ' + total.matched + ' de ' + total.total + ' sesiones con duración';
   }
 
-  return { indexFiles, sessionSeconds, summarize, format, label };
+  return {
+    indexFiles, sessionSeconds, summarize, format, label, hoursToSeconds, reportedSeconds,
+    cleanAdvances: value => String(value ?? '').replace(hoursHeader, '')
+  };
 })();

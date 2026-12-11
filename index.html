@@ -2415,7 +2415,7 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
 
 <div class="fh-toast" id="toast">listo</div>
 
-<script src="./vc-session-hours.js?v=2"></script>
+<script src="./vc-session-hours.js?v=3"></script>
 <script>
 
 // Visión Circular consulta prediagnóstico y bitácoras en tiempo real mediante Power Automate.
@@ -3873,9 +3873,9 @@ function selectBitaSession(num) {
   content.appendChild(headerEl);
 
   const associatedFiles = findAssociatedFilesForBitacora(bita);
-  const recordedSeconds = vcSessionHours.sessionSeconds(associatedFiles, getBitacoraBackendId(bita), mentor);
+  const recordedSeconds = vcSessionHours.sessionSeconds(associatedFiles, getBitacoraBackendId(bita), mentor, bita);
   hL.appendChild(el('div', { class: 'fh-bita-header-meta',
-    text: recordedSeconds ? 'Duración registrada · ' + vcSessionHours.format(recordedSeconds) : 'Duración pendiente de verificar' }));
+    text: recordedSeconds ? (vcSessionHours.reportedSeconds(bita) ? 'Horas impartidas · ' : 'Duración registrada · ') + vcSessionHours.format(recordedSeconds) : 'Duración pendiente de verificar' }));
   const recording = findRecordingForBitacora(bita);
   const supportFiles = findSupportFilesForBitacora(bita);
   const recordingBox = el('div', { class: 'vc-history-recording ' + (recording ? 'ok' : 'pending') });
@@ -3967,7 +3967,7 @@ function selectBitaSession(num) {
   if (idSec) content.appendChild(idSec);
 
   const seguimientoSec = bitaSection('✨', 'Seguimiento de la empresa', [
-    { label: 'Avances de la sesión', value: avances, callout: true },
+    { label: 'Avances de la sesión', value: vcSessionHours.cleanAdvances(avances), callout: true },
     { label: 'Compromisos y próximos pasos', value: tareas, callout: true }
   ], true);
   if (seguimientoSec) content.appendChild(seguimientoSec);
@@ -4204,6 +4204,12 @@ function resetView() {
           <label for="vc-bita-mentor" id="vc-bita-mentor-label">Nombre del mentor / asesor comercial / asesor financiero</label>
           <input class="vc-bita-input" id="vc-bita-mentor" autocomplete="name" required placeholder="Selecciona primero el tipo de bitácora">
         </div>
+        <div class="vc-bita-field full" id="vc-bita-hours-field" hidden>
+          <label for="vc-bita-hours">Horas impartidas en esta sesión</label>
+          <input class="vc-bita-input" id="vc-bita-hours" type="text" inputmode="decimal" autocomplete="off"
+            pattern="[0-9]+([.,][0-9]+)?" aria-describedby="vc-bita-hours-help" disabled>
+          <small id="vc-bita-hours-help">Campo obligatorio. Escribe 1 para una hora o 1,5 para una hora y media.</small>
+        </div>
         <div class="vc-bita-field full">
           <label for="vc-bita-avances">Avances de la sesión</label>
           <textarea class="vc-bita-textarea" id="vc-bita-avances" required placeholder="Resume los avances, decisiones y temas trabajados durante la sesión."></textarea>
@@ -4324,6 +4330,7 @@ function resetView() {
     empresa: document.getElementById('vc-bita-empresa'),
     fecha: document.getElementById('vc-bita-fecha'),
     mentor: document.getElementById('vc-bita-mentor'),
+    hours: document.getElementById('vc-bita-hours'),
     avances: document.getElementById('vc-bita-avances'),
     compromisos: document.getElementById('vc-bita-compromisos'),
     uploader: document.getElementById('vc-bita-uploader'),
@@ -4575,6 +4582,12 @@ function resetView() {
   }
   function setModalMode(nextMode, docType='') {
     mode = nextMode;
+    const hoursField = document.getElementById('vc-bita-hours-field');
+    f.hours.value = '';
+    f.hours.disabled = mode !== 'new';
+    f.hours.required = mode === 'new';
+    hoursField.hidden = mode !== 'new';
+    hoursField.style.display = mode === 'new' ? '' : 'none';
     requiredDocType = isRequiredDocMode() ? String(docType || requiredDocType || 'Documento') : '';
     const existing = isExistingMode();
     const support = isSupportMode();
@@ -4833,6 +4846,12 @@ function resetView() {
       return;
     }
     if(!form.reportValidity()) return;
+    const hours = f.hours.value.trim();
+    if (mode === 'new' && !vcSessionHours.hoursToSeconds(hours)) {
+      setStatus('Escribe una cantidad de horas mayor que cero.', true);
+      f.hours.focus();
+      return;
+    }
     if(!detectedFile) { setRecordingStatus(isRequiredDocMode()?`Debes cargar y confirmar ${requiredDocType} antes de asociarlo.`:(isSupportMode()?'Selecciona un archivo de apoyo antes de asociarlo.':'Debes verificar y confirmar un archivo antes de guardar.'),'error'); saveBtn.disabled=true; return; }
     if (!candidateMatchesMode(detectedFile)) {
       setRecordingStatus('El archivo confirmado no cumple con los formatos permitidos. ' + recordingFormatHint(), 'error');
@@ -4850,7 +4869,7 @@ function resetView() {
           ? 'Asociando el archivo a la bitácora existente…'
           : (createdBitacora ? 'Reintentando asociación del archivo…' : 'Registrando la bitácora y asociando el archivo…')));
 
-    const payload={cedula:f.cedula.value.trim(),nombre:f.nombre.value.trim(),empresa:f.empresa.value.trim(),fechaSesion:isRequiredDocMode()?null:new Date(f.fecha.value).toISOString(),mentor:f.mentor.value.trim(),tipoAcompanamiento:selectedTipoAcompanamiento||'Mentoría',avances:f.avances.value.trim(),compromisos:f.compromisos.value.trim()};
+    const payload={cedula:f.cedula.value.trim(),nombre:f.nombre.value.trim(),empresa:f.empresa.value.trim(),fechaSesion:isRequiredDocMode()?null:new Date(f.fecha.value).toISOString(),mentor:f.mentor.value.trim(),tipoAcompanamiento:selectedTipoAcompanamiento||'Mentoría',avances:mode === 'new' ? `Horas impartidas: ${hours}\n\n${f.avances.value.trim()}` : f.avances.value.trim(),compromisos:f.compromisos.value.trim()};
     try {
       // Línea Base y Plan de Trabajo Individual NO crean bitácora.
       if(!isRequiredDocMode() && !createdBitacora) {
