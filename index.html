@@ -4259,6 +4259,12 @@ function resetView() {
             </div>
             <div class="vc-recording-candidates" id="vc-recording-candidates" hidden></div>
             <div class="vc-recording-detected" id="vc-recording-detected" hidden></div>
+            <div class="vc-bita-field" id="vc-bita-support-reason-field" hidden style="display:none">
+              <label for="vc-bita-support-reason">¿Por qué no se grabó la sesión? *</label>
+              <textarea class="vc-bita-textarea" id="vc-bita-support-reason" rows="3" disabled
+                placeholder="Explica brevemente por qué no hay grabación." aria-describedby="vc-bita-support-reason-help"></textarea>
+              <small id="vc-bita-support-reason-help">La justificación quedará en la bitácora como comentario de soporte.</small>
+            </div>
           </div>
 
           <div class="vc-session-file-pane" id="vc-extra-pane" hidden>
@@ -4301,6 +4307,8 @@ function resetView() {
   const recordingStatusEl = document.getElementById('vc-recording-status');
   const candidatesEl = document.getElementById('vc-recording-candidates');
   const recordingDetectedEl = document.getElementById('vc-recording-detected');
+  const reasonField = document.getElementById('vc-bita-support-reason-field');
+  const reasonInput = document.getElementById('vc-bita-support-reason');
   const titleEl = document.getElementById('vc-bita-title');
   const subtitleEl = document.getElementById('vc-bita-subtitle');
   const fileSectionLabelEl = document.getElementById('vc-file-section-label');
@@ -4503,7 +4511,23 @@ function resetView() {
   function currentFileLabel() { if (mode === 'new') return 'archivo'; return isRequiredDocMode() ? requiredDocType : (isTranscriptMode() ? 'archivo de transcripción' : (isSupportMode() ? 'archivo de apoyo' : 'grabación')); }
   function currentTipoArchivo() { if (mode === 'new' && detectedFile) return newSessionFileType; return isRequiredDocMode() ? requiredDocType : (isTranscriptMode() ? 'Transcripción' : (isSupportMode() ? 'Archivo de apoyo' : 'Grabación')); }
 
+  function needsSupportReason(item) {
+    if (mode !== 'new' || !item) return false;
+    const mime = String(item.ContentType || item.MimeType || item.contentType || '').trim();
+    return !/^video\//i.test(mime) && !isVideoFile(item) && !/\.(mpeg|mpg|wmv|3gp|m2ts|ogv)$/i.test(fileName(item));
+  }
+
+  function updateSupportReason(item) {
+    const required = needsSupportReason(item);
+    reasonField.hidden = !required;
+    reasonField.style.display = required ? '' : 'none';
+    reasonInput.disabled = !required;
+    reasonInput.required = required;
+    if (!required) reasonInput.value = '';
+  }
+
   function resetRecording() {
+    updateSupportReason(null);
     detectedFile=null; uploadStartedAt=null; createdBitacora=null; verifying=false; clearCandidates();
     recordingDetectedEl.hidden=true; recordingDetectedEl.innerHTML=''; verifyBtn.hidden=mode !== 'new' && !isTranscriptMode(); verifyBtn.disabled=false;
     verifyBtn.textContent=isSupportMode()?'Ya cargué el archivo · Verificar':'Ya cargué el archivo · Verificar';
@@ -4521,7 +4545,9 @@ function resetView() {
       return;
     }
     if (mode === 'new') newSessionFileType = asTranscript || !(isMp4File(item) || allowsOtherRecordingFormats()) ? 'Transcripción' : 'Grabación';
-    detectedFile=item; clearCandidates(); const name=fileName(item);
+    detectedFile=item;
+    updateSupportReason(item);
+    clearCandidates(); const name=fileName(item);
     recordingDetectedEl.hidden=false;
     recordingDetectedEl.innerHTML=`<strong>✓ Archivo confirmado</strong>${esc(name)}<br><span style="color:var(--fh-muted)">${isRequiredDocMode() ? 'Se asociará directamente a esta empresa.' : 'Se asociará a esta bitácora al guardar.'}</span>`;
     setRecordingStatus(isRequiredDocMode()?`${requiredDocType} confirmado. Ya puedes asociarlo a esta empresa.`:(currentTipoArchivo()==='Transcripción'?'Transcripción confirmada. Ya puedes continuar.':isSupportMode()?'Archivo de apoyo confirmado. Ya puedes asociarlo a esta sesión.':(isExistingMode()?'Grabación confirmada. Ya puedes asociarla a esta sesión.':'Grabación confirmada. Ya puedes guardar la bitácora.')),'ok');
@@ -4555,6 +4581,7 @@ function resetView() {
     if(verifying) return;
     const label=currentFileLabel();
     if(!uploadStartedAt && mode !== 'new' && !isTranscriptMode()) { setRecordingStatus(`Primero pulsa “Cargar ${label}” y termina la carga en OneDrive.`,'error'); return; }
+    updateSupportReason(null);
     verifying=true; verifyBtn.disabled=true; verifyBtn.textContent='Verificando…'; clearCandidates(); recordingDetectedEl.hidden=true; detectedFile=null; saveBtn.disabled=true; setRecordingStatus('Consultando las cargas pendientes de OneDrive…');
     try {
       const precise=String(uploadStartedAt).replace(/\.\d{3}Z$/,'Z');
@@ -4802,6 +4829,7 @@ function resetView() {
     }
 
     if (!isRequiredDocMode()) f.uploader.value=uploader;
+    updateSupportReason(null);
     detectedFile=null; if(!isExistingMode() && !isRequiredDocMode()) createdBitacora=null; clearCandidates(); recordingDetectedEl.hidden=true; saveBtn.disabled=true; uploadStartedAt=new Date().toISOString();
     const tipoArchivo=currentTipoArchivo();
     try { sessionStorage.setItem('vcUploadContext',JSON.stringify({empresaId:Number(data?.empresaId)||null,cedula:f.cedula.value.trim(),iniciativa:f.empresa.value.trim(),fechaSesion:f.fecha.value,mentor:f.mentor.value.trim(),cargadoPor:uploader,correoCargador:email,tipoArchivo,tipoAcompanamiento:selectedTipoAcompanamiento||'Mentoría',iniciadoEn:uploadStartedAt})); } catch(e) {}
@@ -4849,6 +4877,12 @@ function resetView() {
     }
     if(!form.reportValidity()) return;
     const hours = f.hours.value.trim();
+    const supportReason = needsSupportReason(detectedFile) ? reasonInput.value.trim() : '';
+    if (needsSupportReason(detectedFile) && !supportReason) {
+      setStatus('Explica por qué no se grabó la sesión antes de guardar.', true);
+      reasonInput.focus();
+      return;
+    }
     if (mode === 'new' && !vcSessionHours.hoursToSeconds(hours)) {
       setStatus('Escribe una cantidad de horas mayor que cero.', true);
       f.hours.focus();
@@ -4871,7 +4905,9 @@ function resetView() {
           ? 'Asociando el archivo a la bitácora existente…'
           : (createdBitacora ? 'Reintentando asociación del archivo…' : 'Registrando la bitácora y asociando el archivo…')));
 
-    const payload={cedula:f.cedula.value.trim(),nombre:f.nombre.value.trim(),empresa:f.empresa.value.trim(),fechaSesion:isRequiredDocMode()?null:new Date(f.fecha.value).toISOString(),mentor:f.mentor.value.trim(),tipoAcompanamiento:selectedTipoAcompanamiento||'Mentoría',avances:mode === 'new' ? `Horas impartidas: ${hours}\n\n${f.avances.value.trim()}` : f.avances.value.trim(),compromisos:f.compromisos.value.trim()};
+    const advances = f.avances.value.trim();
+    const supportComment = supportReason ? `\n\nComentario de soporte · Sesión sin grabación\n${supportReason}` : '';
+    const payload={cedula:f.cedula.value.trim(),nombre:f.nombre.value.trim(),empresa:f.empresa.value.trim(),fechaSesion:isRequiredDocMode()?null:new Date(f.fecha.value).toISOString(),mentor:f.mentor.value.trim(),tipoAcompanamiento:selectedTipoAcompanamiento||'Mentoría',avances:mode === 'new' ? `Horas impartidas: ${hours}\n\n${advances}${supportComment}` : advances,compromisos:f.compromisos.value.trim()};
     try {
       // Línea Base y Plan de Trabajo Individual NO crean bitácora.
       if(!isRequiredDocMode() && !createdBitacora) {
