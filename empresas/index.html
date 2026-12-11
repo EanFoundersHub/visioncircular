@@ -2616,6 +2616,7 @@ function isRecordingAssociatedFile(file) {
   const tipo = norm(vcArchivoValue(file, ['TipoArchivo', 'tipoArchivo']));
   // Priorizar el tipo registrado en SharePoint: HOMEXO/HOMEKO y SÓRTER
   // pueden asociar cualquier formato como Grabación sin que pase a Archivo de apoyo.
+  if (tipo === 'transcripcion') return false;
   if (tipo.includes('grabacion')) return true;
   if (tipo.includes('apoyo') || tipo.includes('linea base') || tipo.includes('plan de trabajo')) return false;
   // Compatibilidad con grabaciones antiguas sin TipoArchivo.
@@ -2917,7 +2918,8 @@ function selectBitaSession(num) {
       row.style.display = 'flex';
       row.style.flexWrap = 'wrap';
       row.style.gap = '10px';
-      row.appendChild(el('span', { text: '📎 ' + name }));
+      const transcription = norm(vcArchivoValue(file, ['TipoArchivo', 'tipoArchivo'])) === 'transcripcion';
+      row.appendChild(el('span', { text: (transcription ? '📄 Transcripción · ' : '📎 ') + name }));
       appendFileLinks(row, file);
       filesWrap.appendChild(row);
     });

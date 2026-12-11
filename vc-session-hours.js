@@ -57,6 +57,8 @@ const vcSessionHours = (() => {
     const encoder = new TextEncoder();
     await Promise.all(files.map(async file => {
       if (!file || typeof file !== 'object') return;
+      const type = mentorKey(file.TipoArchivo ?? file.tipoArchivo);
+      if (type === 'transcripcion') return;
       const name = nameKey(getName(file)).replace(/^~tmp[\da-f]{2}_/i, '');
       if (!name) return;
       const digest = await crypto.subtle.digest('SHA-256', encoder.encode(name));

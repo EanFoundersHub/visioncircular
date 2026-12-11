@@ -835,6 +835,7 @@ function fileName(file){
   return String(v(file,['NombreArchivo','Title','{Name}']) || '').trim();
 }
 function isRealRecording(file){
+  if(norm(fileType(file)) === 'transcripcion') return false;
   const name = fileName(file);
   const mime = norm(v(file,['ContentType','MimeType','MIMEType','contentType','mimeType']));
   // La grabación se determina por el archivo real, no por TipoArchivo.
@@ -845,6 +846,7 @@ function displayFileType(file){
   const name = norm(fileName(file));
   const tipo = norm(fileType(file));
 
+  if(tipo === 'transcripcion') return '📄 Transcripción';
   if(isRealRecording(file)) return 'Grabación';
   if(name.includes('linea base') || tipo.includes('linea base')) return 'Línea Base';
   if(tipo.includes('evidencia hito 1') || name.includes('evidencia hito 1')) return 'Evidencia Hito 1';

@@ -3300,6 +3300,7 @@ function isRecordingAssociatedFile(file) {
   const tipo = norm(vcArchivoValue(file, ['TipoArchivo', 'tipoArchivo']));
   // Priorizar el tipo registrado en SharePoint: HOMEXO/HOMEKO y SÓRTER
   // pueden asociar cualquier formato como Grabación sin que pase a Archivo de apoyo.
+  if (tipo === 'transcripcion') return false;
   if (tipo.includes('grabacion')) return true;
   if (tipo.includes('apoyo') || tipo.includes('linea base') || tipo.includes('plan de trabajo')) return false;
   // Compatibilidad con grabaciones antiguas sin TipoArchivo.
@@ -3901,7 +3902,8 @@ function selectBitaSession(num) {
       row.style.display = 'flex';
       row.style.flexWrap = 'wrap';
       row.style.gap = '10px';
-      row.appendChild(el('span', { text: '📎 ' + name }));
+      const transcription = norm(vcArchivoValue(file, ['TipoArchivo', 'tipoArchivo'])) === 'transcripcion';
+      row.appendChild(el('span', { text: (transcription ? '📄 Transcripción · ' : '📎 ') + name }));
       vcAppendOpenLink(row, vcArchivoUrl(file));
       filesWrap.appendChild(row);
     });
@@ -3943,6 +3945,13 @@ function selectBitaSession(num) {
     }
   });
   actionsWrap.appendChild(addSupportBtn);
+  const addTranscriptBtn = el('button', {
+    class: 'vc-history-recording-action',
+    text: '📄 Añadir transcripción',
+    attrs: { type: 'button' }
+  });
+  addTranscriptBtn.addEventListener('click', () => window.vcOpenSupportFileForBitacora(bita, num, true));
+  actionsWrap.appendChild(addTranscriptBtn);
 
   recordingBox.appendChild(actionsWrap);
   content.appendChild(recordingBox);
@@ -4472,14 +4481,16 @@ function resetView() {
 
   function clearCandidates() { candidatesEl.hidden=true; candidatesEl.innerHTML=''; }
   function isRequiredDocMode() { return mode === 'required-doc'; }
-  function isSupportMode() { return mode === 'existing-support' || isRequiredDocMode(); }
-  function isExistingMode() { return mode === 'existing-recording' || mode === 'existing-support' || isRequiredDocMode(); }
+  function isTranscriptMode() { return mode === 'existing-transcript'; }
+  function isSupportMode() { return mode === 'existing-support' || isTranscriptMode() || isRequiredDocMode(); }
+  function isExistingMode() { return mode === 'existing-recording' || isSupportMode(); }
   function candidateMatchesMode(item) {
+    if (isTranscriptMode()) return isMp4File(item) || !isVideoFile(item);
     if (isSupportMode()) return !isVideoFile(item); // La carga de archivos de apoyo no cambia.
     return allowsOtherRecordingFormats() || isMp4File(item);
   }
-  function currentFileLabel() { return isRequiredDocMode() ? requiredDocType : (isSupportMode() ? 'archivo de apoyo' : 'grabación'); }
-  function currentTipoArchivo() { return isRequiredDocMode() ? requiredDocType : (isSupportMode() ? 'Archivo de apoyo' : 'Grabación'); }
+  function currentFileLabel() { return isRequiredDocMode() ? requiredDocType : (isTranscriptMode() ? 'archivo de transcripción' : (isSupportMode() ? 'archivo de apoyo' : 'grabación')); }
+  function currentTipoArchivo() { return isRequiredDocMode() ? requiredDocType : (isTranscriptMode() ? 'Transcripción' : (isSupportMode() ? 'Archivo de apoyo' : 'Grabación')); }
 
   function resetRecording() {
     detectedFile=null; uploadStartedAt=null; createdBitacora=null; verifying=false; clearCandidates();
@@ -4489,7 +4500,7 @@ function resetView() {
     setRecordingStatus(isRequiredDocMode()
       ? `Carga ${requiredDocType}, verifica el archivo y confirma que corresponde a esta empresa.`
       : (isSupportMode()
-          ? 'El archivo de apoyo es opcional. Cárgalo y verifícalo para asociarlo a esta sesión.'
+          ? (isTranscriptMode() ? 'Carga y verifica el MP4 o documento que quieres asociar como transcripción.' : 'El archivo de apoyo es opcional. Cárgalo y verifícalo para asociarlo a esta sesión.')
           : (isExistingMode()?'Carga una grabación y luego verifícala para asociarla a esta sesión. ':'La grabación es obligatoria para guardar esta bitácora. ') + recordingFormatHint()));
   }
 
@@ -4501,7 +4512,7 @@ function resetView() {
     detectedFile=item; clearCandidates(); const name=fileName(item);
     recordingDetectedEl.hidden=false;
     recordingDetectedEl.innerHTML=`<strong>✓ Archivo confirmado</strong>${esc(name)}<br><span style="color:var(--fh-muted)">${isRequiredDocMode() ? 'Se asociará directamente a esta empresa.' : 'Se asociará a esta bitácora al guardar.'}</span>`;
-    setRecordingStatus(isRequiredDocMode()?`${requiredDocType} confirmado. Ya puedes asociarlo a esta empresa.`:(isSupportMode()?'Archivo de apoyo confirmado. Ya puedes asociarlo a esta sesión.':(isExistingMode()?'Grabación confirmada. Ya puedes asociarla a esta sesión.':'Grabación confirmada. Ya puedes guardar la bitácora.')),'ok');
+    setRecordingStatus(isRequiredDocMode()?`${requiredDocType} confirmado. Ya puedes asociarlo a esta empresa.`:(isTranscriptMode()?'Transcripción confirmada. Ya puedes asociarla a esta sesión.':isSupportMode()?'Archivo de apoyo confirmado. Ya puedes asociarlo a esta sesión.':(isExistingMode()?'Grabación confirmada. Ya puedes asociarla a esta sesión.':'Grabación confirmada. Ya puedes guardar la bitácora.')),'ok');
     saveBtn.disabled=false; saveBtn.textContent=isRequiredDocMode()?`Asociar ${requiredDocType}`:(isExistingMode()?'Asociar archivo':'Guardar bitácora');
     verifyBtn.hidden=false; verifyBtn.textContent='Cambiar archivo';
   }
@@ -4628,6 +4639,15 @@ function resetView() {
       : (support
           ? 'Carga el archivo en OneDrive, vuelve a esta ventana y pulsa “Ya cargué el archivo · Verificar”. Puede ser PDF, Word, Excel, PowerPoint, imagen u otro soporte no audiovisual.'
           : 'Carga la grabación en OneDrive, vuelve a esta ventana y pulsa “Ya cargué la grabación · Verificar”. Después confirma el archivo correcto. ' + recordingFormatHint());
+    if (isTranscriptMode()) {
+      titleEl.textContent = 'Añadir transcripción · Sesión ' + existingSessionNum;
+      subtitleEl.textContent = 'Asocia el archivo a esta bitácora como transcripción.';
+      fileSectionLabelEl.textContent = 'Transcripción de la sesión';
+      fileTitleEl.textContent = 'Cargar transcripción';
+      fileHelpEl.textContent = 'Puedes seleccionar un MP4 o un documento. Después de cargarlo, vuelve y verifica el archivo.';
+      uploadBtn.textContent = 'Cargar transcripción';
+      return;
+    }
     uploadBtn.textContent = required ? `Cargar ${requiredDocType}` : (support ? 'Cargar archivo de apoyo' : 'Cargar grabación');
   }
 
@@ -4663,11 +4683,11 @@ function resetView() {
     saveBtn.textContent='Asociar archivo';
     modal.classList.add('active'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; setTimeout(()=>f.uploader.focus(),50);
   }
-  function openExistingSupportModal(bita, sessionNum) {
+  function openExistingSupportModal(bita, sessionNum, transcription = false) {
     const bitacoraId = Number(bita?.BitacoraID ?? bita?.['BitácoraID'] ?? bita?.bitacoraId);
     if(!Number.isFinite(bitacoraId) || bitacoraId <= 0) { if(typeof toast==='function') toast('No pude identificar la bitácora de esta sesión.',true); return; }
     const currentCedula=String((bita?.['Número de documento del emprendedor'] ?? bita?.['Numero de documento del emprendedor'] ?? bita?.field_1 ?? data?.cedula ?? '')).replace(/\.0+$/,'').trim();
-    existingSessionNum=sessionNum; setModalMode('existing-support'); setTipoAcompanamiento(getBitacoraType(bita));
+    existingSessionNum=sessionNum; setModalMode(transcription ? 'existing-transcript' : 'existing-support'); setTipoAcompanamiento(getBitacoraType(bita));
     f.cedula.value=currentCedula;
     f.nombre.value=String(bita?.['Nombre completo del emprendedor'] ?? bita?.field_2 ?? findPrediagValue(['Nombre completo de quien diligencia el formulario']) ?? '—');
     f.empresa.value=String(bita?.['Empresa o emprendimiento'] ?? bita?.field_3 ?? data?.empresaConsulta ?? '—');
@@ -4847,7 +4867,7 @@ function resetView() {
       const assocRes=await fetch(ASSOCIATE_FILE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(associatePayload)});
       if(!assocRes.ok) { let detail=''; try{detail=await assocRes.text();}catch(e){} throw new Error(`Asociar archivo respondió ${assocRes.status}${detail?': '+detail.slice(0,160):''}`); }
       const associated=await assocRes.json(); if(!associated||associated.ok!==true) throw new Error('Power Automate no confirmó la asociación del archivo.');
-      const successMsg = isRequiredDocMode() ? `${requiredDocType} asociado correctamente a la empresa.` : (isSupportMode() ? 'Archivo de apoyo asociado correctamente a la sesión.' : (isExistingMode() ? 'Grabación asociada correctamente a la sesión.' : 'Bitácora y grabación asociadas correctamente.'));
+      const successMsg = isRequiredDocMode() ? `${requiredDocType} asociado correctamente a la empresa.` : (isTranscriptMode() ? 'Transcripción asociada correctamente a la sesión.' : isSupportMode() ? 'Archivo de apoyo asociado correctamente a la sesión.' : (isExistingMode() ? 'Grabación asociada correctamente a la sesión.' : 'Bitácora y grabación asociadas correctamente.'));
       const wantsExtraFile = mode === 'new' && !!extraFileCheck?.checked;
       const newBitacoraId = Number(createdBitacora?.BitacoraID);
 
