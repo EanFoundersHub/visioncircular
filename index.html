@@ -2052,10 +2052,11 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .vc-recording-actions-manual .vc-bita-btn { width:auto; padding:10px 16px; }
   .vc-recording-candidates { margin-top:12px; padding:12px; border-radius:16px; border:1px solid rgba(5,83,130,.18); background:rgba(105,166,216,.06); }
   .vc-recording-candidates-title { font-size:12px; font-weight:900; color:var(--fh-black); margin-bottom:8px; }
-  .vc-recording-candidate { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid rgba(5,83,130,.10); }
+  .vc-recording-candidate { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:12px 0; border-top:1px solid rgba(5,83,130,.10); }
   .vc-recording-candidate:first-of-type { border-top:0; }
-  .vc-recording-candidate-copy { min-width:0; flex:1; }
-  .vc-recording-candidate-name { font-size:12.5px; font-weight:900; color:var(--fh-black); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vc-recording-candidate-copy { min-width:0; }
+  .vc-recording-candidate-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .vc-recording-candidate-name { font-size:12.5px; font-weight:900; color:var(--fh-black); white-space:normal; overflow-wrap:anywhere; }
   .vc-recording-candidate-meta { margin-top:2px; font-size:11px; color:var(--fh-muted); }
   .vc-recording-select { border:0; border-radius:999px; padding:9px 12px; cursor:pointer; background:var(--fh-teal-dark); color:#fff; font:inherit; font-size:11.5px; font-weight:900; white-space:nowrap; }
   .vc-recording-select:hover { filter:brightness(1.05); }
@@ -4521,9 +4522,9 @@ function resetView() {
 
   function candidateButtons(item, index) {
     const button = (label, transcript = false) => `<button type="button" class="vc-recording-select" data-vc-file-index="${index}" ${transcript ? 'data-vc-transcript="true"' : ''}>${label}</button>`;
-    if (mode !== 'new') return button('Usar este archivo');
+    if (mode !== 'new') return `<div class="vc-recording-candidate-actions">${button('Usar este archivo')}</div>`;
     const recording = isMp4File(item) || allowsOtherRecordingFormats() ? button('Usar como grabación') : '';
-    return `<div class="fh-actions">${recording}${button('📄 Usar como transcripción', true)}</div>`;
+    return `<div class="vc-recording-candidate-actions">${recording}${button('📄 Usar como transcripción', true)}</div>`;
   }
 
   function renderCandidates(items) {
