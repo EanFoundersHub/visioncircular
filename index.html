@@ -1863,6 +1863,8 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .vc-bita-field { display:flex; flex-direction:column; gap:7px; }
 
   /* Ayuda compacta para fecha de sesión: botón i con explicación desplegable */
+  #vc-bita-hours-help { color:var(--fh-muted); font-size:12px; line-height:1.4; }
+  #vc-bita-hours-field > label { min-height:20px; display:flex; align-items:center; }
   .vc-bita-date-label-row { display:flex; align-items:center; gap:9px; min-height:20px; }
   .vc-bita-date-info { position:relative; flex:0 0 auto; }
   .vc-bita-date-info summary {
@@ -4183,16 +4185,6 @@ function resetView() {
           <input class="vc-bita-input" id="vc-bita-cedula" readonly>
         </div>
         <div class="vc-bita-field">
-          <div class="vc-bita-date-label-row">
-            <label for="vc-bita-fecha">Fecha y hora reales de la sesión (obligatorio)</label>
-            <details class="vc-bita-date-info">
-              <summary aria-label="Información sobre la fecha y hora de la sesión" title="Información sobre la fecha y hora">i</summary>
-              <div class="vc-bita-date-tooltip" id="vc-bita-fecha-help">Selecciona manualmente la fecha y hora en que ocurrió la mentoría o asesoría.</div>
-            </details>
-          </div>
-          <input class="vc-bita-input" id="vc-bita-fecha" type="datetime-local" required autocomplete="off" aria-describedby="vc-bita-fecha-help">
-        </div>
-        <div class="vc-bita-field full">
           <label for="vc-bita-nombre">Nombre del emprendedor</label>
           <input class="vc-bita-input" id="vc-bita-nombre" readonly>
         </div>
@@ -4200,15 +4192,25 @@ function resetView() {
           <label for="vc-bita-empresa">Empresa / iniciativa</label>
           <input class="vc-bita-input" id="vc-bita-empresa" readonly>
         </div>
+        <div class="vc-bita-field">
+          <div class="vc-bita-date-label-row">
+            <label for="vc-bita-fecha">Fecha y hora de la sesión *</label>
+            <details class="vc-bita-date-info">
+              <summary aria-label="Información sobre la fecha y hora de la sesión" title="Información sobre la fecha y hora">i</summary>
+              <div class="vc-bita-date-tooltip" id="vc-bita-fecha-help">Selecciona manualmente la fecha y hora en que ocurrió la mentoría o asesoría.</div>
+            </details>
+          </div>
+          <input class="vc-bita-input" id="vc-bita-fecha" type="datetime-local" required autocomplete="off" aria-describedby="vc-bita-fecha-help">
+        </div>
+        <div class="vc-bita-field" id="vc-bita-hours-field" hidden>
+          <label for="vc-bita-hours">Horas impartidas *</label>
+          <input class="vc-bita-input" id="vc-bita-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 1,5"
+            pattern="[0-9]+([.,][0-9]+)?" aria-describedby="vc-bita-hours-help" disabled>
+          <small id="vc-bita-hours-help">1,5 equivale a 1 hora y 30 minutos.</small>
+        </div>
         <div class="vc-bita-field full">
           <label for="vc-bita-mentor" id="vc-bita-mentor-label">Nombre del mentor / asesor comercial / asesor financiero</label>
           <input class="vc-bita-input" id="vc-bita-mentor" autocomplete="name" required placeholder="Selecciona primero el tipo de bitácora">
-        </div>
-        <div class="vc-bita-field full" id="vc-bita-hours-field" hidden>
-          <label for="vc-bita-hours">Horas impartidas en esta sesión</label>
-          <input class="vc-bita-input" id="vc-bita-hours" type="text" inputmode="decimal" autocomplete="off"
-            pattern="[0-9]+([.,][0-9]+)?" aria-describedby="vc-bita-hours-help" disabled>
-          <small id="vc-bita-hours-help">Campo obligatorio. Escribe 1 para una hora o 1,5 para una hora y media.</small>
         </div>
         <div class="vc-bita-field full">
           <label for="vc-bita-avances">Avances de la sesión</label>
