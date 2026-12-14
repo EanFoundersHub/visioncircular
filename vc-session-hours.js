@@ -30,6 +30,28 @@ const vcSessionHours = (() => {
     ["434bfe0a8d81d48f0d89dc38dc36442713d77b5de6463bcb8ab7683dfc674dbd",4507],
     ["0197f47c9dee8bbc632446a6c6c3f987a716b7dccfd81d5649cdf0676abaa2e3",4507]
   ]);
+  // Correcciones de duración por ID de bitácora. Prevalecen sobre las horas impartidas.
+  const verifiedDurationOverrides = new Map([
+    ["20",3600],
+    ["43",3096],
+    ["44",2857],
+    ["26",3600],
+    ["32",3427],
+    ["33",1930],
+    ["41",3600],
+    ["34",3600],
+    ["35",1052],
+    ["36",2870],
+    ["37",3535],
+    ["51",2712],
+    ["52",3175],
+    ["53",3024],
+    ["50",3659],
+    ["47",3981],
+    ["48",3589],
+    ["42",5250],
+    ["54",4337]
+  ]);
   // IDs registrados en SharePoint. Los videos numerados se cotejaron por empresa y orden o fecha de sesión.
   const verifiedSessions = new Map([
     ["7",3826],
@@ -46,7 +68,8 @@ const vcSessionHours = (() => {
     ["24",3425],
     ["25",3495],
     ["29",3987],
-    ["31",4707]
+    ["31",4707],
+    ...verifiedDurationOverrides
   ]);
   const secondsByFile = new WeakMap();
   const nameKey = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -82,11 +105,13 @@ const vcSessionHours = (() => {
   }
 
   function sessionSeconds(files, bitacoraId, mentor, session) {
+    const id = String(Number(bitacoraId));
+    const verified = verifiedSessions.get(id);
+    if (verifiedDurationOverrides.has(id)) return verified;
     const reported = reportedSeconds(session);
     if (reported) return reported;
     const person = mentorKey(mentor);
     if (/\bfelipe\b.*\bcaballero\b/.test(person)) return 0;
-    const verified = verifiedSessions.get(String(Number(bitacoraId)));
     if (verified) return verified;
     // Una bitácora cuenta una vez aunque tenga varias copias de su grabación.
     return files.reduce((maximum, file) => Math.max(maximum, secondsByFile.get(file) || 0), 0);
