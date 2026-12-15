@@ -1831,6 +1831,9 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .fh-brand-sub { display: none !important; }
 }
 
+  .vc-evidence-row{min-width:0;overflow-wrap:anywhere;padding-top:5px}
+  .vc-evidence-row + .vc-evidence-row{margin-top:8px;padding-top:8px;border-top:1px solid rgba(105,166,216,.24)}
+  .vc-evidence-row a{display:inline-block;margin-right:10px}
 </style>
 
 <style id="vc-bitacora-modal-styles">
@@ -3344,6 +3347,31 @@ function findMilestoneEvidenceFiles(type) {
   });
 }
 
+function vcRenderEvidenceList(status, files) {
+  const stamp = file => vcArchivoValue(file, ['Modified','Created','FechaCarga']);
+  const time = file => Date.parse(stamp(file)) || 0;
+  const state = document.createElement('span');
+  state.className = 'vc-required-file-state';
+  state.textContent = files.length === 1 ? 'Archivo asociado' : files.length + ' archivos asociados';
+  status.replaceChildren(state);
+  for (const file of [...files].sort((a,b) => time(b) - time(a))) {
+    const row = document.createElement('div');
+    row.className = 'vc-evidence-row';
+    const label = document.createElement('span');
+    label.className = 'vc-required-file-name';
+    label.textContent = vcArchivoValue(file, ['NombreArchivo','Title','{Name}']) || 'Archivo asociado';
+    row.appendChild(label);
+    if (time(file)) {
+      const meta = document.createElement('span');
+      meta.className = 'vc-required-file-meta';
+      meta.textContent = new Date(time(file)).toLocaleDateString('es-CO', {day:'2-digit',month:'short',year:'numeric'});
+      row.appendChild(meta);
+    }
+    vcAppendOpenLink(row, vcArchivoUrl(file));
+    status.appendChild(row);
+  }
+}
+
 function renderMilestoneDocs() {
   VC_MILESTONE_DOCS.forEach(doc => {
     const card = document.getElementById(`vc-milestone-${doc.key}`);
@@ -3356,31 +3384,7 @@ function renderMilestoneDocs() {
     card.classList.toggle('is-complete', complete);
     check.textContent = complete ? '✓' : String(VC_MILESTONE_DOCS.indexOf(doc) + 1);
     if (complete) {
-      const latest = files.slice().sort((a,b) => Date.parse(b?.Modified || b?.Created || b?.FechaCarga || 0) - Date.parse(a?.Modified || a?.Created || a?.FechaCarga || 0))[0];
-      const name = vcArchivoValue(latest, ['NombreArchivo', 'Title', '{Name}']) || 'Archivo asociado';
-      const dateRaw = vcArchivoValue(latest, ['Modified', 'Created', 'FechaCarga']);
-      let dateLabel = '';
-      if (dateRaw) {
-        const parsed = new Date(dateRaw);
-        if (!Number.isNaN(parsed.getTime())) {
-          try { dateLabel = new Intl.DateTimeFormat('es-CO',{day:'2-digit',month:'short',year:'numeric'}).format(parsed); } catch (_) {}
-        }
-      }
-      status.textContent = '';
-      const state = document.createElement('span');
-      state.className = 'vc-required-file-state';
-      state.textContent = 'Archivo asociado';
-      const fileNameEl = document.createElement('span');
-      fileNameEl.className = 'vc-required-file-name';
-      fileNameEl.textContent = name;
-      status.appendChild(state);
-      status.appendChild(fileNameEl);
-      if (dateLabel) {
-        const meta = document.createElement('span');
-        meta.className = 'vc-required-file-meta';
-        meta.textContent = `Última carga: ${dateLabel}`;
-        status.appendChild(meta);
-      }
+      vcRenderEvidenceList(status, files);
       btn.textContent = 'Reemplazar archivo';
     } else {
       status.textContent = 'Pendiente de cargar';
@@ -3567,7 +3571,8 @@ function vcRenderNamedHitos(type){
     input.addEventListener('input',()=>VC_HITO_DRAFT_NAMES.set(draftKey,input.value));
     const status=document.createElement('div');
     status.className='vc-required-status';
-    vcDocumentStatus(status,saved);
+    if (saved.length) vcRenderEvidenceList(status,saved);
+    else vcDocumentStatus(status,saved);
     const btn=document.createElement('button');
     btn.type='button';btn.className='vc-required-action';
     btn.textContent=saved.length?'Reemplazar evidencia':'Cargar evidencia del hito';

@@ -1831,6 +1831,9 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   .fh-brand-sub { display: none !important; }
 }
 
+  .vc-evidence-row{min-width:0;overflow-wrap:anywhere;padding-top:5px}
+  .vc-evidence-row + .vc-evidence-row{margin-top:8px;padding-top:8px;border-top:1px solid rgba(105,166,216,.24)}
+  .vc-evidence-row a{display:inline-block;margin-right:10px}
 </style>
 <style id="vc-required-docs-styles">
   .vc-required-docs{margin:0 0 20px;padding:22px;border:1.5px solid rgba(5,83,130,.13);border-radius:22px;background:linear-gradient(135deg,rgba(255,251,244,.96),rgba(238,249,247,.96));box-shadow:0 12px 34px rgba(31,52,100,.07)}
@@ -3031,11 +3034,23 @@ function fillDeliverable(id, files, marker) {
   const card = document.getElementById(id) || document.getElementById(id + '-card');
   const status = document.getElementById(id + '-status');
   const check = document.getElementById(id + '-check');
-  const latest = [...files].sort((a, b) =>
+  const ordered = [...files].sort((a, b) =>
     (Date.parse(v(b, ['FechaCarga', 'Modified', 'Created'])) || 0) -
-    (Date.parse(v(a, ['FechaCarga', 'Modified', 'Created'])) || 0))[0];
+    (Date.parse(v(a, ['FechaCarga', 'Modified', 'Created'])) || 0));
+  const latest = ordered[0];
   card.classList.toggle('is-complete', Boolean(latest));
   check.textContent = latest ? '✓' : marker;
+  if (latest && (id.startsWith('vc-milestone-') || id.startsWith('advisor-hito-'))) {
+    status.replaceChildren();
+    for (const file of ordered) {
+      const row = document.createElement('div');
+      row.className = 'vc-evidence-row';
+      row.textContent = fileName(file) + ' ';
+      appendFileLinks(row, file);
+      status.appendChild(row);
+    }
+    return;
+  }
   status.textContent = latest ? fileName(latest) + ' ' : 'Pendiente de cargar';
   if (latest) appendFileLinks(status, latest);
 }

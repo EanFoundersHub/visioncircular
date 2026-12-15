@@ -666,6 +666,9 @@ tbody tr:hover{background:#FFFDF8}
   .search{max-width:none}
   .bitacora-preview{grid-template-columns:1fr}
 }
+  .vc-evidence-row{min-width:0;overflow-wrap:anywhere;padding-top:5px}
+  .vc-evidence-row + .vc-evidence-row{margin-top:8px;padding-top:8px;border-top:1px solid rgba(105,166,216,.24)}
+  .vc-evidence-row a{display:inline-block;margin-right:10px}
 </style>
 
 </head>
@@ -917,10 +920,12 @@ function namedMilestoneStatuses(company,modalidad){
 }
 function milestoneStatusCell(files, label){
   if(!files.length) return `<div class="hito-status"><span class="pill pending">● ${esc(label)}</span><div class="doc-caption">Pendiente</div></div>`;
-  const f = latestFile(files);
-  const name = esc(fileName(f) || label);
-  const url = fileUrl(f);
-  return `<div class="hito-status"><span class="pill ok">✓ ${esc(label)}</span><div class="doc-file-name">${name}</div>${url ? `<a class="mini-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : `<div class="doc-caption">Sin enlace disponible</div>`}</div>`;
+  const rows = files.map(f => {
+    const name = esc(fileName(f) || label);
+    const url = fileUrl(f);
+    return `<div class="vc-evidence-row"><div class="doc-file-name">${name}</div>${url ? `<a class="mini-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : '<div class="doc-caption">Sin enlace disponible</div>'}</div>`;
+  });
+  return `<div class="hito-status"><span class="pill ok">✓ ${esc(label)}</span>${rows.join('')}</div>`;
 }
 
 function filesForBitacora(company, bita){
