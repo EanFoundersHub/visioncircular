@@ -669,6 +669,15 @@ tbody tr:hover{background:#FFFDF8}
   .vc-evidence-row{min-width:0;overflow-wrap:anywhere;padding-top:5px}
   .vc-evidence-row + .vc-evidence-row{margin-top:8px;padding-top:8px;border-top:1px solid rgba(105,166,216,.24)}
   .vc-evidence-row a{display:inline-block;margin-right:10px}
+.hours-summary{font-size:12px;color:var(--fh-muted);margin:12px 0;font-variant-numeric:tabular-nums}
+.hours-total,.hours-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;color:var(--fh-black);font-size:14px}
+.hours-heading{padding-bottom:9px;border-bottom:1px solid #d9e7ec}
+.hours-heading b{color:#09694f}
+.hours-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.hours-group{background:#f7fbfc;padding:14px;border-radius:14px;min-width:0}
+.hours-group .file-row{flex-wrap:wrap;overflow-wrap:anywhere}
+.hours-group strong{color:var(--fh-black)}
+.hours-amount{text-align:right;margin-left:auto}
 </style>
 
 </head>
@@ -733,7 +742,7 @@ tbody tr:hover{background:#FFFDF8}
   <div id="errors"></div>
 
   <details class="metric" id="mentor-hours-panel" style="margin-bottom:16px" open>
-    <summary class="metric-label">Horas registradas por mentor o asesor</summary>
+    <summary class="metric-label">Horas de acompañamiento por modalidad, empresa y responsable</summary>
     <div class="metric-note" id="mentor-hours-list">Cargando…</div>
   </details>
 
@@ -992,7 +1001,8 @@ function statusCell(files, label){
 
 function render(){
   const q = norm(state.filter);
-  const list = state.companies.filter(c => !q || norm(c.label).includes(q) || norm(c.empresa).includes(q));
+  const list = state.companies.filter(c => !q || norm(c.label).includes(q) || norm(c.empresa).includes(q) || norm(hourCompany(c)).includes(q));
+  $('#mentor-hours-list').innerHTML = list.length ? hoursHtml(list) : 'No hay empresas que coincidan con la búsqueda.';
 
   if(!list.length){
     body.innerHTML = `<tr><td colspan="7" class="loading-row">No hay empresas que coincidan con la búsqueda.</td></tr>`;
@@ -1042,6 +1052,73 @@ function render(){
   }).join('');
 }
 
+function normalizeBitaTypeValue(value) {
+  const source = value && typeof value === 'object' ? (value.Value ?? value.value ?? '') : value;
+  const raw = String(source ?? '').trim();
+  if (!raw) return 'Mentoría';
+  const normalized = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (normalized.includes('asesoria') && normalized.includes('financiera')) return 'Asesoría financiera';
+  if (normalized.includes('asesoria') && normalized.includes('comercial')) return 'Asesoría comercial';
+  return 'Mentoría';
+}
+
+function getBitacoraType(row) {
+  if (!row || typeof row !== 'object') return 'Mentoría';
+  const raw = row.TipoAcompanamiento
+    ?? row['Tipo de acompañamiento']
+    ?? row['Tipo de acompanamiento']
+    ?? row.tipoAcompanamiento
+    ?? '';
+  return normalizeBitaTypeValue(raw);
+}
+
+
+const hourCompany = c => ({1:'Plasticaribe',2:'Reúsalo',3:'Homeko',4:'Biocírculo',5:'Conceptos Plásticos'})[c.id] || c.label;
+function mentorHours(companies) {
+  return vcSessionHours.summarize(companies.flatMap(company =>
+    company.bitacoras.map(b => ({company,b}))),
+    ({company,b}) => filesForBitacora(company,b),
+    ({b}) => v(b,['Nombre del mentor','Nombre del mentor\n','Mentor','field_5']),
+    ({b}) => numId(v(b,['BitacoraID','BitácoraID','bitacoraId','ID'])),
+    ({b}) => b);
+}
+
+function hoursSummary(companies) {
+  const groups = [];
+  for (const type of ['Mentoría','Asesoría comercial','Asesoría financiera']) {
+    const rows = [];
+    for (const company of companies) {
+      const sessions = company.bitacoras.filter(b => getBitacoraType(b) === type);
+      const totals = mentorHours([{...company, bitacoras:sessions}]);
+      for (const total of totals) rows.push({...total, company:hourCompany(company)});
+    }
+    if (rows.length) groups.push({type,rows});
+  }
+  return groups;
+}
+
+function hoursHtml(companies) {
+  const groups = hoursSummary(companies);
+  if (!groups.length) return '<p>No hay sesiones disponibles para calcular horas.</p>';
+  const sum = rows => rows.reduce((t,r) => ({
+    seconds:t.seconds+r.seconds, matched:t.matched+r.matched, total:t.total+r.total
+  }),{seconds:0,matched:0,total:0});
+  const all = sum(groups.flatMap(g => g.rows));
+  return `<section class="hours-summary">
+    <div class="hours-total"><strong>Total de acompañamiento</strong><span>${esc(vcSessionHours.label(all))}</span></div>
+    <div class="hours-groups">${groups.map(({type,rows}) => {
+      const total = sum(rows);
+      return `<section class="hours-group">
+        <div class="hours-heading"><strong>${esc(type)}</strong><b>${total.matched ? vcSessionHours.format(total.seconds) : 'Pendiente'}</b></div>
+        ${rows.map(r => `<div class="file-row"><div><strong>${esc(r.company)}</strong><br>${esc(r.mentor)}</div>
+          <div class="hours-amount"><strong>${r.matched ? vcSessionHours.format(r.seconds) : 'Pendiente'}</strong><br>${r.matched}/${r.total} con duración</div></div>`).join('')}
+      </section>`;
+    }).join('')}</div>
+    ${companies.length > 1 ? `<details style="margin-top:12px"><summary style="cursor:pointer">Horas registradas por mentor o asesor</summary>
+      ${mentorHours(companies).map(r=>`<div class="file-row"><strong>${esc(r.mentor)}</strong><span>${esc(vcSessionHours.label(r))}</span></div>`).join('')}</details>` : ''}
+  </section>`;
+}
+
 function updateMetrics(){
   const n = state.companies.length || CONFIG.companies.length;
   const linea = state.companies.filter(c => requiredFiles(c,'Línea Base').length).length;
@@ -1051,16 +1128,7 @@ function updateMetrics(){
   $('#m-linea').textContent = `${linea}/${n}`;
   $('#m-plan').textContent = `${plan}/${n}`;
   $('#m-bitas').textContent = bitas;
-  const sessions = state.companies.flatMap(company => company.bitacoras.map(bita => ({ company, bita })));
-  const totals = vcSessionHours.summarize(sessions,
-    ({ company, bita }) => filesForBitacora(company, bita),
-    ({ bita }) => v(bita, ['Nombre del mentor', 'Mentor', 'field_5']),
-    ({ bita }) => numId(v(bita, ['BitacoraID', 'BitácoraID', 'bitacoraId', 'ID'])),
-    ({ bita }) => bita);
-  $('#mentor-hours-list').innerHTML = totals.length
-    ? totals.map(total => '<div class="file-row"><strong>' + esc(total.mentor) + '</strong><span>' +
-      esc(vcSessionHours.label(total)) + '</span></div>').join('')
-    : 'No hay sesiones disponibles para calcular horas.';
+
 }
 
 function openModal(title, eyebrow, html){
@@ -1161,6 +1229,7 @@ function openCompany(id){
   const hito3 = requiredFiles(c,'Evidencia Hito 3');
   const hito4 = requiredFiles(c,'Evidencia Hito 4');
   const html = `
+    ${hoursHtml([c])}
     <div class="bitacora-preview">
       <div class="field">
         <div class="field-label">Línea Base</div>
