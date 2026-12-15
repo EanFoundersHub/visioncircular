@@ -2165,7 +2165,21 @@ body::before, body::after { border-color: rgba(105,166,216,.20); }
   @media(max-width:760px){.vc-required-grid{grid-template-columns:1fr}.vc-required-card{grid-template-columns:auto 1fr}.vc-required-action{grid-column:1/-1;width:100%}.vc-milestone-docs .vc-required-action{grid-column:1/-1;justify-self:stretch}.vc-reminder-actions{flex-direction:column-reverse}.vc-reminder-btn{width:100%}.vc-upload-frame-shell{width:100%;height:94vh;border-radius:18px}.vc-upload-frame-foot{align-items:stretch;flex-direction:column}.vc-upload-frame-actions{justify-content:stretch}.vc-upload-frame-btn{flex:1}}
 </style>
 
-<style>#vc-company-session-hours[hidden] { display: none; }</style>
+<style>#vc-company-session-hours[hidden] { display: none; }.vc-watch-video {
+  display: inline-flex;
+  align-items: center;
+  margin: 6px 8px;
+  padding: 9px 16px;
+  border-radius: 24px;
+  background: #195387;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.vc-watch-video:hover, .vc-watch-video:focus-visible { background: #282961; }
+</style>
 </head>
 
 <body>
@@ -3256,18 +3270,29 @@ function vcOneDriveDownloadUrl(url) {
   }
 }
 
-function vcAppendOpenLink(target, url) {
+function vcAppendOpenLink(target, file) {
+  const name = vcArchivoValue(file, ['NombreArchivo', 'Title', '{Name}']);
+  const url = vcArchivoUrl(file);
   try {
     const linkUrl = new URL(url);
     if (linkUrl.protocol !== 'https:' ||
         linkUrl.hostname !== 'universidadeaneduco-my.sharepoint.com') return;
+    const video = /\.(mp4|mov|m4v|webm|avi|mkv|wmv|mpeg|mpg|ogv|3gp|m2ts)$/i.test(name) ||
+      /^\/:v:\//i.test(linkUrl.pathname);
+    if (video) {
+      if (/\/_layouts\/15\/download\.aspx$/i.test(linkUrl.pathname)) return;
+      for (const key of [...linkUrl.searchParams.keys()]) {
+        if (/^download$/i.test(key)) linkUrl.searchParams.delete(key);
+      }
+    }
     const link = document.createElement('a');
-    link.className = 'vc-required-file-open';
+    link.className = video ? 'vc-required-file-open vc-watch-video' : 'vc-required-file-open';
     link.href = linkUrl.href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'Abrir ↗';
+    link.textContent = video ? '▶ Ver video' : 'Abrir ↗';
     target.appendChild(link);
+    if (video) return;
 
     const downloadUrl = vcOneDriveDownloadUrl(linkUrl.href);
     if (downloadUrl) {
@@ -3367,7 +3392,7 @@ function vcRenderEvidenceList(status, files) {
       meta.textContent = new Date(time(file)).toLocaleDateString('es-CO', {day:'2-digit',month:'short',year:'numeric'});
       row.appendChild(meta);
     }
-    vcAppendOpenLink(row, vcArchivoUrl(file));
+    vcAppendOpenLink(row, file);
     status.appendChild(row);
   }
 }
@@ -3894,7 +3919,9 @@ function selectBitaSession(num) {
   const filesWrap = el('div', { class: 'vc-history-files' });
   if (recording) {
     const recordingName = vcArchivoValue(recording, ['NombreArchivo', 'Title', '{Name}']) || 'Grabación asociada';
-    filesWrap.appendChild(el('div', { text: '🎥 ' + recordingName }));
+    const recordingRow = el('div', { text: '🎥 ' + recordingName });
+    vcAppendOpenLink(recordingRow, recording);
+    filesWrap.appendChild(recordingRow);
   } else {
     filesWrap.appendChild(el('div', { text: 'Esta bitácora todavía no tiene una grabación asociada.' }));
   }
@@ -3912,7 +3939,7 @@ function selectBitaSession(num) {
       row.style.gap = '10px';
       const transcription = norm(vcArchivoValue(file, ['TipoArchivo', 'tipoArchivo'])) === 'transcripcion';
       row.appendChild(el('span', { text: (transcription ? '📄 Transcripción · ' : '📎 ') + name }));
-      vcAppendOpenLink(row, vcArchivoUrl(file));
+      vcAppendOpenLink(row, file);
       filesWrap.appendChild(row);
     });
   } else {
