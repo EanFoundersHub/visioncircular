@@ -3918,10 +3918,13 @@ function selectBitaSession(num) {
 
   const filesWrap = el('div', { class: 'vc-history-files' });
   if (recording) {
-    const recordingName = vcArchivoValue(recording, ['NombreArchivo', 'Title', '{Name}']) || 'Grabación asociada';
-    const recordingRow = el('div', { text: '🎥 ' + recordingName });
-    vcAppendOpenLink(recordingRow, recording);
-    filesWrap.appendChild(recordingRow);
+    for (const entry of associatedFiles.filter(isRecordingAssociatedFile)) {
+      const recordingName = vcArchivoValue(entry, ['NombreArchivo', 'Title', '{Name}']) || 'Grabación asociada';
+      const icon = /\.(mp4|mov|m4v|webm|avi|mkv|wmv|mpeg|mpg|ogv|3gp|m2ts)$/i.test(recordingName) ? '🎥 ' : '📄 ';
+      const recordingRow = el('div', { text: icon + recordingName });
+      vcAppendOpenLink(recordingRow, entry);
+      filesWrap.appendChild(recordingRow);
+    }
   } else {
     filesWrap.appendChild(el('div', { text: 'Esta bitácora todavía no tiene una grabación asociada.' }));
   }
