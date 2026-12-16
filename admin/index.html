@@ -915,6 +915,8 @@ function formatDate(value){
 function fileUrl(file){
   const explicit = v(file,['WebUrl','webUrl','UrlArchivo','URL','LinkArchivo']);
   if(explicit) return String(explicit);
+  const shared = String(v(file,['SharingUrl','sharingUrl']) || '');
+  if(/^https:\/\/(docs|drive)\.google\.com\//i.test(shared)) return shared;
 
   let path = String(v(file,['RutaArchivo','rutaArchivo']) || '');
   if(!path) return '';
@@ -922,7 +924,7 @@ function fileUrl(file){
   if(path.toLowerCase().startsWith('documents/')) path = path.slice('documents/'.length);
   const encoded = path.split('/').map(part => encodeURIComponent(part)).join('/');
   const url = CONFIG.oneDriveDocumentsBase.replace(/\/$/,'') + '/' + encoded;
-  return /\.(docx|pptx|xlsx)$/i.test(path) ? url + '?web=1' : url;
+  return /\.(docx|pptx)$/i.test(path) ? url + '?web=1' : url;
 }
 function isAssociated(file){
   return norm(v(file,['Estado','estado'])) === 'asociado';
@@ -1027,7 +1029,7 @@ function milestoneStatusCell(files, label){
   const rows = files.map((f,i) => {
     const name = esc(documentLabel(f,'Evidencia',i,files.length));
     const url = fileUrl(f);
-    return `<div class="vc-evidence-row"><div class="doc-file-name">${name}</div>${url ? `<a class="mini-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : '<div class="doc-caption">Sin enlace disponible</div>'}</div>`;
+    return `<div class="vc-evidence-row"><div class="doc-file-name">${name}</div><div class="doc-caption">Archivo asociado</div>${url ? `<a class="action primary" style="display:inline-flex;text-decoration:none;margin-top:6px;padding:7px 12px;font-size:12px" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir archivo asociado ↗</a>` : '<div class="doc-caption">Sin enlace disponible</div>'}</div>`;
   });
   return `<div class="hito-status"><span class="pill ok">✓ ${esc(label)}</span>${rows.join('')}</div>`;
 }
