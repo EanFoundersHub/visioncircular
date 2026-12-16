@@ -2449,6 +2449,7 @@ function normalizeBitaTypeValue(value) {
   const raw = String(source ?? '').trim();
   if (!raw) return 'Mentoría';
   const normalized = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (normalized === 'seguimiento tecnico') return 'Seguimiento técnico';
   if (normalized.includes('asesoria') && normalized.includes('financiera')) return 'Asesoría financiera';
   if (normalized.includes('asesoria') && normalized.includes('comercial')) return 'Asesoría comercial';
   return 'Mentoría';
@@ -3656,18 +3657,19 @@ function renderBitacoras() {
   document.getElementById('bitas-count').textContent = data.bitacoras.length;
   window._bitaSessionMap = {};
 
-  const typeOptions = ['Mentoría', 'Asesoría comercial', 'Asesoría financiera'];
+  const typeOptions = ['Mentoría', 'Asesoría comercial', 'Asesoría financiera', 'Seguimiento técnico'];
   if (!typeOptions.includes(activeBitaType)) activeBitaType = 'Mentoría';
   const mentorDeliverables = document.getElementById('vc-mentor-deliverables');
   const advisorDeliverables = document.getElementById('vc-advisor-deliverables');
   const isMentoria = activeBitaType === 'Mentoría';
+  const technical = activeBitaType === 'Seguimiento técnico';
   if (mentorDeliverables) {
     mentorDeliverables.style.display = isMentoria ? '' : 'none';
     mentorDeliverables.setAttribute('aria-hidden', String(!isMentoria));
   }
   if (advisorDeliverables) {
-    advisorDeliverables.style.display = isMentoria ? 'none' : '';
-    advisorDeliverables.setAttribute('aria-hidden', String(isMentoria));
+    advisorDeliverables.style.display = technical || isMentoria ? 'none' : '';
+    advisorDeliverables.setAttribute('aria-hidden', String(technical || isMentoria));
     const title = document.getElementById('vc-advisor-deliverables-title');
     const explanation = document.getElementById('vc-advisor-deliverables-explanation');
     if (title) title.textContent = 'Entregables de ' + activeBitaType.toLowerCase();
@@ -3676,7 +3678,7 @@ function renderBitacoras() {
 
   // Mentoría usa los cuatro hitos institucionales ya nombrados.
   // Solo las asesorías permiten crear hitos cuyo nombre debe ingresar el usuario.
-  if (!isMentoria) {
+  if (!isMentoria && !technical) {
     vcRenderAdvisorPlan(activeBitaType);
     vcRenderNamedHitos(activeBitaType);
   }
@@ -3684,6 +3686,7 @@ function renderBitacoras() {
   const counts = {
     'Mentoría': data.bitacoras.filter(row => getBitacoraType(row) === 'Mentoría').length,
     'Asesoría comercial': data.bitacoras.filter(row => getBitacoraType(row) === 'Asesoría comercial').length,
+    'Seguimiento técnico': data.bitacoras.filter(row => getBitacoraType(row) === 'Seguimiento técnico').length,
     'Asesoría financiera': data.bitacoras.filter(row => getBitacoraType(row) === 'Asesoría financiera').length
   };
 
@@ -3716,7 +3719,7 @@ function renderBitacoras() {
   hoursPanel.replaceChildren();
   if (totals.length) {
     const copy = el('div', { class: 'fh-bita-header-l' });
-    copy.appendChild(el('div', { class: 'fh-bita-header-title', text: 'Horas por mentor · ' + activeBitaType }));
+    copy.appendChild(el('div', { class: 'fh-bita-header-title', text: technical ? 'Horas de seguimiento técnico' : 'Horas por mentor · ' + activeBitaType }));
     for (const total of totals) {
       copy.appendChild(el('div', { class: 'fh-bita-header-meta', text: total.mentor + ' · ' + vcSessionHours.label(total) }));
     }
@@ -3730,14 +3733,14 @@ function renderBitacoras() {
     ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>';
     empty.appendChild(ic);
     empty.appendChild(el('h4', {
-      text: activeBitaType === 'Asesoría comercial'
+      text: technical ? 'Aún no hay seguimientos técnicos registrados' : activeBitaType === 'Asesoría comercial'
         ? 'Aún no hay asesorías comerciales registradas'
         : activeBitaType === 'Asesoría financiera'
           ? 'Aún no hay asesorías financieras registradas'
           : 'Aún no hay mentorías registradas'
     }));
     empty.appendChild(el('p', {
-      text: activeBitaType === 'Asesoría comercial'
+      text: technical ? 'Los seguimientos de esta empresa aparecerán aquí.' : activeBitaType === 'Asesoría comercial'
         ? 'Cuando registres una asesoría comercial, aparecerá aquí asociada a esta empresa.'
         : activeBitaType === 'Asesoría financiera'
           ? 'Cuando registres una asesoría financiera, aparecerá aquí asociada a esta empresa.'
@@ -3887,7 +3890,7 @@ function selectBitaSession(num) {
   const fecha = formatExcelDate(fechaRaw) || '—';
   const mentor = pick(bita, ['Nombre del mentor', 'Mentor', 'field_5'], { consume: false }) || '—';
   const tipoAcompanamiento = getBitacoraType(bita);
-  const responsableLabel = tipoAcompanamiento === 'Asesoría comercial' ? 'Asesor comercial' : 'Mentor';
+  const responsableLabel = tipoAcompanamiento === 'Seguimiento técnico' ? 'Responsable' : tipoAcompanamiento === 'Asesoría comercial' ? 'Asesor comercial' : 'Mentor';
   const emprendedor = pick(bita, ['Nombre completo del emprendedor', 'Nombre del emprendedor', 'field_2'], { consume: false }) || '—';
   const documento = pick(bita, ['Número de documento del emprendedor', 'Numero de documento del emprendedor', 'field_1'], { consume: false }) || data.cedula || '—';
   const empresa = pick(bita, ['Empresa o emprendimiento', 'Empresa / emprendimiento', 'field_3'], { consume: false }) || '—';
