@@ -311,6 +311,22 @@ body::after{width:280px;height:280px;left:-140px;bottom:8%}
 .goal-item.complete progress{accent-color:#087e5d}
 .goal-note{margin-top:12px;color:#40566b}
 .goal-note strong{color:#142e52}
+.mode-rows{border-block:1px solid #dce8ec;margin:12px 0;padding:6px 0}
+.mode-row,.mode-filter{font:inherit;cursor:pointer;border:0;color:#183655}
+.mode-row{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;text-align:left;background:transparent;padding:6px 2px;border-radius:6px;font-size:11px;flex-wrap:wrap}
+.mode-row b{font-variant-numeric:tabular-nums;font-size:12px}
+.mode-row:hover,.mode-filter:hover{background:#e1f3f6}
+.mode-row:focus-visible,.mode-filter:focus-visible{outline:3px solid #408fba}
+.mode-controls{position:sticky;top:-20px;z-index:3;background:white;padding:12px 0}
+.mode-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
+.mode-filter{padding:12px 10px;text-align:left;background:#f1f7fa;border-radius:13px;font-size:12px;font-weight:700}
+.mode-filter span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.mode-filter b{padding:2px 7px;background:#dceef0;color:#14517b;border-radius:12px}
+.mode-filter strong{display:block;margin-top:5px;font-size:18px}
+.mode-filter[aria-pressed=true]{background:linear-gradient(110deg,#174c83,#057b69);color:white}
+.mode-summary{font-size:12px;color:#465971;margin:4px 0 16px}
+.mode-summary strong{color:#09694f}
+@media(max-width:760px){.mode-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-filter{padding:8px;font-size:11px}.mode-filter strong{font-size:15px}.bitacora-head{flex-wrap:wrap}}
 /* Herramientas */
 .toolbar{
   display:flex;
@@ -980,6 +996,7 @@ async function fetchCompany(def){
   const res = await fetch(CONFIG.endpoint,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
+    signal:AbortSignal.timeout(45000),
     body:JSON.stringify({empresaId:def.id})
   });
   if(!res.ok) throw new Error(`${def.label}: Power Automate respondió ${res.status}`);
@@ -1114,9 +1131,10 @@ function mentorHours(companies) {
     ({b}) => b);
 }
 
+const modalities = ['Mentoría','Asesoría comercial','Asesoría financiera'];
 function hoursSummary(companies) {
   const groups = [];
-  for (const type of ['Mentoría','Asesoría comercial','Asesoría financiera']) {
+  for (const type of modalities) {
     const rows = [];
     for (const company of companies) {
       const sessions = company.bitacoras.filter(b => getBitacoraType(b) === type);
@@ -1149,6 +1167,18 @@ function companyProgress(companies) {
   return {rows, complete:rows.filter(r => !r.remaining).length,
     remaining:rows.reduce((n,r)=>n+r.remaining,0)};
 }
+function byMode(c) {
+  const groups = hoursSummary([c]);
+  return modalities.map(type => sumHours(groups.find(g=>g.type===type)?.rows || []));
+}
+function modeTime(t) {
+  return t.total ? durationText(t) : '0:00:00';
+}
+function modeRows(c) {
+  return '<div class="mode-rows">'+byMode(c).map((t,i)=>`
+    <button type="button" class="mode-row" onclick="openBitacoras(${Number(c.id)},${i+1})" aria-label="Ver bitácoras · ${esc(hourCompany(c))} · ${modalities[i]} · ${modeTime(t)}">
+    <span>${modalities[i]}</span><b>${modeTime(t)}</b></button>`).join('')+'</div>';
+}
 function progressHtml(companies) {
   const {rows, complete, remaining} = companyProgress(companies);
   const fmt = vcSessionHours.format;
@@ -1160,6 +1190,7 @@ function progressHtml(companies) {
         <strong>${esc(hourCompany(company))}</strong>
         <div class="goal-time">${total.matched ? fmt(total.seconds) : 'Sin registro'} <small>/ 12 h</small></div>
         <progress aria-label="Avance de ${esc(hourCompany(company))}" max="${COMPANY_GOAL_SECONDS}" value="${Math.min(total.seconds,COMPANY_GOAL_SECONDS)}"></progress>
+        ${modeRows(company)}
         <div>${remaining ? 'Faltan ' + fmt(remaining) : 'Meta cumplida'}</div>
         <small>${total.total} sesiones${total.matched < total.total ? ' · ' + (total.total-total.matched) + ' sin duración' : ''}</small>
       </div>`).join('')}</div>
@@ -1201,7 +1232,9 @@ function updateMetrics(companies){
 function openModal(title, eyebrow, html){
   modalTitle.textContent = title;
   modalEyebrow.textContent = eyebrow;
+  delete modalBody.dataset.company;
   modalBody.innerHTML = html;
+  modalBody.scrollTop = 0;
   modal.classList.add('active');
   modal.setAttribute('aria-hidden','false');
   document.body.style.overflow='hidden';
@@ -1231,7 +1264,8 @@ function fileRows(files){
   }).join('');
 }
 
-function openBitacoras(id){
+function openBitacoras(id,filter=0){
+  if(!Number.isInteger(filter)||filter<0||filter>3) filter=0;
   const c = state.companies.find(x=>x.id===Number(id));
   if(!c) return;
   if(!c.bitacoras.length){
@@ -1242,7 +1276,14 @@ function openBitacoras(id){
   // aunque el ID interno de SharePoint/Power Automate sea 8, 15, 23, etc.
   const chronological = c.bitacoras.slice().sort((a,b)=>Date.parse(v(a,['Fecha de la sesión','FechaSesion','field_4'])||0)-Date.parse(v(b,['Fecha de la sesión','FechaSesion','field_4'])||0));
   const ordinalById = new Map(chronological.map((b,i)=>[String(v(b,['BitacoraID','BitácoraID','bitacoraId','ID']) || `__${i}`), i+1]));
+  const totals = [companyDuration([c]),...byMode(c)];
+  const tabs = ['Todas',...modalities].map((label,k)=>`
+    <button type="button" class="mode-filter" aria-pressed="${k===filter}" onclick="openBitacoras(${Number(c.id)},${k})">
+      <span>${label} <b>${totals[k].total}</b></span><strong>${modeTime(totals[k])}</strong>
+    </button>`).join('');
+  const controls = `<div class="mode-controls"><div class="mode-filters" role="group" aria-label="Filtrar bitácoras por modalidad">${tabs}</div></div>`;
   const html = chronological.slice().reverse().map((b,i)=>{
+    if(filter && getBitacoraType(b)!==modalities[filter-1])return '';
     const files = filesForBitacora(c,b);
     const fecha = v(b,['Fecha de la sesión','FechaSesion','field_4']);
     const mentor = v(b,['Nombre del mentor','Nombre del mentor\n','Mentor','field_5']) || 'Sin mentor';
@@ -1272,7 +1313,11 @@ function openBitacoras(id){
       </article>
     `;
   }).join('');
-  openModal(hourCompany(c),'Bitácoras de la empresa',hoursHtml([c]) + html);
+  const summary = `<div class="mode-summary"><strong>${durationText(totals[0])} / 12 h</strong> de acompañamiento · ${vcSessionHours.label(totals[filter])}</div>`;
+  openModal(hourCompany(c),'Bitácoras de la empresa',controls + summary + (html || '<div class="empty-state">Aún no hay bitácoras de esta modalidad.</div>'));
+  modalBody.dataset.company = String(c.id);
+  modalBody.dataset.mode = String(filter);
+  modalBody.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
 }
 
 function openFiles(id){
@@ -1358,13 +1403,19 @@ function openCompany(id){
   openModal(c.label,'Resumen de seguimiento',html);
 }
 
-async function loadAll(){
+let refreshing = false, lastUpdate = 0;
+async function loadAll(automatic=false){
+  if(refreshing) return;
+  refreshing = true;
+  try {
+  if(automatic!==true || !state.companies.length){
   statusEl.textContent='Actualizando información…';
   $('#m-hours').textContent='—';
   $('#m-hours-note').textContent='Consultando sesiones…';
   $('#mentor-hours-list').textContent='Actualizando horas…';
   errorsEl.innerHTML='';
   body.innerHTML=`<tr><td colspan="7" class="loading-row">Consultando las empresas…</td></tr>`;
+  }
   $('#refresh-btn').disabled=true;
 
   const results = await Promise.allSettled(CONFIG.companies.map(fetchCompany));
@@ -1375,20 +1426,39 @@ async function loadAll(){
     else errors.push(r.reason?.message || CONFIG.companies[i].label);
   });
 
-  state.companies = good.sort((a,b)=>a.id-b.id);
+  const saved = state.companies.filter(c=>!good.some(g=>g.id===c.id));
+  const changed = JSON.stringify(state.companies)!==JSON.stringify(good);
+  state.companies = good.concat(saved).sort((a,b)=>a.id-b.id);
+  errorsEl.innerHTML='';
+  if(changed && modal.classList.contains('active') && modalBody.dataset.company){
+    const pos=modalBody.scrollTop;
+    openBitacoras(Number(modalBody.dataset.company),Number(modalBody.dataset.mode));
+    modalBody.scrollTop=pos;
+  }
   render();
 
   if(errors.length){
     errorsEl.innerHTML=`<div class="errorbox"><strong>No fue posible consultar algunas empresas:</strong><br>${errors.map(esc).join('<br>')}</div>`;
   }
 
-  statusEl.textContent=`Última actualización: ${new Intl.DateTimeFormat('es-CO',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}).format(new Date())}`;
-  $('#refresh-btn').disabled=false;
+  lastUpdate=Date.now();
+  statusEl.textContent=errors.length ? 'Actualización incompleta. Se conservan los datos anteriores disponibles.' : `Última actualización: ${new Intl.DateTimeFormat('es-CO',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}).format(new Date())}`;
+  } catch(error) {
+    statusEl.textContent='Error al actualizar. Vuelve a intentarlo.';
+  } finally {
+    refreshing=false;
+    $('#refresh-btn').disabled=false;
+  }
 }
 $('#refresh-btn').addEventListener('click',loadAll);
 $('#search').addEventListener('input',e=>{state.filter=e.target.value;render()});
 
 loadAll();
+const refreshIfDue = () => {
+  if(!document.hidden && Date.now()-lastUpdate >= 300000) loadAll(true);
+};
+setInterval(refreshIfDue,15000);
+document.addEventListener('visibilitychange',refreshIfDue);
 </script>
 </body>
 </html>
