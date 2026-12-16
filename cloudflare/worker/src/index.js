@@ -10,8 +10,6 @@ const PUBLIC_VIDEO_REFS = new Set([
 ]);
 
 const GALLERY_ASSETS = Object.freeze({
-  'img-1185': { name: 'IMG_1185.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1185.MOV', previewKey: null, contentType: 'video/quicktime' },
-  'img-1186': { name: 'IMG_1186.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1186.MOV', previewKey: null, contentType: 'video/quicktime' },
   'img-1187': { name: 'IMG_1187.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1187.MOV', previewKey: null, contentType: 'video/quicktime' },
   'img-1188': { name: 'IMG_1188.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1188.MOV', previewKey: null, contentType: 'video/quicktime' },
   'img-1189': { name: 'IMG_1189.MOV', key: 'rueda-conexiones-20261210/originales/IMG_1189.MOV', previewKey: null, contentType: 'video/quicktime' },
