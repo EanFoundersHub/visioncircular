@@ -922,7 +922,7 @@ function fileUrl(file){
   if(path.toLowerCase().startsWith('documents/')) path = path.slice('documents/'.length);
   const encoded = path.split('/').map(part => encodeURIComponent(part)).join('/');
   const url = CONFIG.oneDriveDocumentsBase.replace(/\/$/,'') + '/' + encoded;
-  return /\.(docx|pptx)$/i.test(path) ? url + '?web=1' : url;
+  return /\.(docx|pptx|xlsx)$/i.test(path) ? url + '?web=1' : url;
 }
 function isAssociated(file){
   return norm(v(file,['Estado','estado'])) === 'asociado';
@@ -1311,20 +1311,12 @@ $('#modal-close').addEventListener('click',closeModal);
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
-function marketingProduct(f){
-  return /productos estrategia marketing (plasticaribe|conceptos)\b/i.test(fileName(f));
-}
-function marketingSection(c){
-  const files=(c.archivos||[]).filter(f=>isAssociated(f)&&marketingProduct(f));
-  if(!files.length)return '';
-  return '<div class="follow-extra"><b>Asesoría de Marketing</b><small>Asesor · Ruberth Alexander Pérez Marín</small>'+fileRows(files)+'</div>';
-}
 function fileRows(files){
   if(!files.length) return `<div class="empty-state">No hay archivos asociados.</div>`;
   return files.map((f,i)=>{
-    const name = marketingProduct(f) ? fileName(f).replace(/^.*?(?=Productos estrategia marketing)/i,'') : documentLabel(f,'Archivo',i,files.length);
+    const name = documentLabel(f,'Archivo',i,files.length);
     const url = fileUrl(f);
-    const tipo = marketingProduct(f) ? 'Asesoría de Marketing · Ruberth Alexander Pérez Marín' : displayFileType(f);
+    const tipo = displayFileType(f);
     return `<div class="file-row">
       <div>
         <div class="file-name">${esc(name)}</div>
@@ -1461,7 +1453,7 @@ function openCompany(id){
       ${[1,2,3,4].map(n=>followDoc('Hito '+n,requiredFiles(c,'Evidencia Hito '+n))).join('')}
       ${extra('Mentoría')}</section>
     ${modalities.slice(1,3).map(type=>`<section class="follow-panel"><h3>${type}</h3>
-      ${followDoc('Plan de trabajo',advisorPlanFiles(c,type))}${extra(type)}${type==='Asesoría comercial'?marketingSection(c):''}</section>`).join('')}
+      ${followDoc('Plan de trabajo',advisorPlanFiles(c,type))}${extra(type)}</section>`).join('')}
   </div>`;
   openModal(hourCompany(c),'Resumen de seguimiento',html);
   modalBody.dataset.follow=String(c.id);
