@@ -743,6 +743,22 @@ tbody tr:hover{background:#FFFDF8}
  .follow-doc{padding:12px;gap:8px}.follow-doc:has(.action)>div{flex-basis:100%}
  .follow-doc .action{width:100%}.follow-top .actions{width:100%}.follow-top .action{flex:1;padding:9px;font-size:12px}
 }
+.vc-overall{background:linear-gradient(110deg,#edf6fd,#ecfaf4);padding:14px 16px;border-radius:16px;font-size:13px;color:#174461}
+.vc-overall>div,.vc-selection{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.vc-overall strong{font-size:18px;font-variant-numeric:tabular-nums}
+.vc-overall span{color:#07664e;font-weight:700}
+.vc-overall progress{display:block;border:none;width:100%;height:9px;overflow:hidden;border-radius:10px;background:#d8e7ed;margin:9px 0;accent-color:#087763}
+.vc-overall progress::-webkit-progress-bar{background:#d8e7ed}
+.vc-overall progress::-webkit-progress-value{background:linear-gradient(90deg,#176093,#058563);border-radius:10px}
+.vc-selection{font-size:13px;color:#37536a;margin:4px 0 14px}
+.vc-selection b{color:#114d71}
+.vc-milestones{display:grid;gap:5px;overflow-wrap:anywhere}
+.vc-milestones>b{font-size:11px;color:#124e70}
+.vc-milestones>b:not(:first-child){border-top:1px solid #e0ebee;padding-top:7px;margin-top:3px}
+.vc-milestones .pill{white-space:normal}
+.vc-milestones small{font-size:11px;color:#516272}
+.vc-milestones .vc-evidence-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+@media(max-width:680px){.mode-controls{top:-14px}.vc-overall{padding:10px 12px}.vc-selection{font-size:12px}}
 </style>
 
 </head>
@@ -928,6 +944,10 @@ function displayFileType(file){
   const name = norm(fileName(file));
   const tipo = norm(fileType(file));
 
+  const m=milestoneInfo(file);
+  if(m?.type)return m.type+' · Hito '+m.number+(m.name?' · '+m.name:'');
+  if(tipo==='plan de trabajo | asesoria comercial')return 'Plan de trabajo comercial';
+  if(tipo==='plan de trabajo | asesoria financiera')return 'Plan de trabajo financiero';
   if(tipo === 'transcripcion') return '📄 Transcripción';
   if(isRealRecording(file)) return 'Grabación';
   if(name.includes('linea base') || tipo.includes('linea base')) return 'Línea Base';
@@ -949,7 +969,8 @@ function requiredFiles(company, type){
 
     // Mantener exclusivos de Mentoría los cuatro hitos institucionales.
     if(wanted.startsWith('evidencia hito ')){
-      return tipo === wanted || tipo.startsWith(wanted + ' | mentoria | ');
+      const m=milestoneInfo(f);
+      return m?.type==='Mentoría' && wanted==='evidencia hito '+m.number;
     }
     if(tipo === wanted || tipo.includes(wanted)) return true;
     // Un Plan de Trabajo de asesoría no es el Plan de Trabajo Individual de Mentoría.
@@ -971,36 +992,39 @@ function advisorPlanFiles(company, modalidad){
   const wanted=norm('Plan de Trabajo | '+modalidad);
   return (company.archivos||[]).filter(f => isAssociated(f) && norm(fileType(f)) === wanted);
 }
+function milestoneInfo(f){
+  const [kind,mode,...tail]=fileType(f).split('|').map(x=>x.trim());
+  const match=norm(kind).match(/^(?:evidencia )?hito\s*(\d+)$/);
+  if(!match)return null;
+  const raw=mode||v(f,['TipoAcompanamiento','tipoAcompanamiento']);
+  const type=modalities.find(t=>norm(t)===norm(raw?.Value||raw||'Mentoría'));
+  return {number:Number(match[1]),type,name:tail.join(' · ')||v(f,['NombreHito','nombreHito'])};
+}
 function namedMilestoneFiles(company,modalidad){
-  const wanted=norm(modalidad);
   return (company.archivos||[]).filter(f=>{
-    if(!isAssociated(f)) return false;
-    const match=fileType(f).match(/^Evidencia Hito (\\d+)\\s*\\|\\s*(Mentoría|Asesoría comercial|Asesoría financiera)\\s*\\|\\s*(.+)$/i);
-    return match && norm(match[2]) === wanted && (wanted!=='mentoria'||Number(match[1])>=5);
+    const m=milestoneInfo(f);
+    return isAssociated(f)&&m?.type===modalidad&&(modalidad!=='Mentoría'||m.number>4);
   });
 }
 function namedMilestoneStatuses(company,modalidad){
-  const files=namedMilestoneFiles(company,modalidad);
-  if(!files.length) return '<div class="doc-caption">Sin hitos personalizados cargados</div>';
-  const byNumber=new Map();
-  files.forEach(file=>{
-    const m=fileType(file).match(/^Evidencia Hito (\\d+)\\s*\\|\\s*[^|]+\\|\\s*(.+)$/i);
-    if(!m)return;
-    const n=Number(m[1]);
-    if(!byNumber.has(n))byNumber.set(n,[]);
-    byNumber.get(n).push(file);
-  });
-  return '<div class="hitos-cell">'+[...byNumber.entries()].sort((a,b)=>a[0]-b[0]).map(([n,group])=>{
-    const latest=latestFile(group);
-    const match=fileType(latest).match(/^Evidencia Hito \\d+\\s*\\|\\s*[^|]+\\|\\s*(.+)$/i);
-    const name=match?match[1].trim():'';
-    return milestoneStatusCell(group,'Hito '+n+': '+name);
-  }).join('')+'</div>';
+  const groups=new Map();
+  for(const f of namedMilestoneFiles(company,modalidad)){
+    const m=milestoneInfo(f);
+    const title='Hito '+m.number+(m.name?' · '+m.name:'');
+    if(!groups.has(title))groups.set(title,[]);
+    groups.get(title).push(f);
+  }
+  if(!groups.size)return '<small class="doc-caption">Sin archivos asociados</small>';
+  return '<div class="hitos-cell">'+[...groups].sort(([a],[b])=>a.localeCompare(b,'es',{numeric:true})).map(([title,files])=>milestoneStatusCell(files,title)).join('')+'</div>';
+}
+function documentLabel(f,label,index=0,count=1){
+  const ext=fileName(f).match(/\.(pdf|xlsx?|docx?|pptx?|mp[34]|mov|webm|wav|m4a|jpe?g|png|zip|csv|txt|vtt)$/i);
+  return label+(count>1?' '+(index+1):'')+(ext?' · '+ext[1].toUpperCase():'');
 }
 function milestoneStatusCell(files, label){
   if(!files.length) return `<div class="hito-status"><span class="pill pending">● ${esc(label)}</span><div class="doc-caption">Pendiente</div></div>`;
-  const rows = files.map(f => {
-    const name = esc(fileName(f) || label);
+  const rows = files.map((f,i) => {
+    const name = esc(documentLabel(f,'Evidencia',i,files.length));
     const url = fileUrl(f);
     return `<div class="vc-evidence-row"><div class="doc-file-name">${name}</div>${url ? `<a class="mini-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : '<div class="doc-caption">Sin enlace disponible</div>'}</div>`;
   });
@@ -1055,7 +1079,7 @@ function statusCell(files, label){
   }
 
   const f = latestFile(files);
-  const name = esc(v(f,['NombreArchivo','Title','{Name}']) || label);
+  const name = esc(documentLabel(f,label));
   const url = fileUrl(f);
   const dateRaw = v(f,['FechaCarga','Created','Modified']);
   const dateText = dateRaw ? esc(formatDate(dateRaw)) : 'Sin fecha registrada';
@@ -1106,11 +1130,12 @@ function render(){
         <td data-label="Línea Base">${statusCell(linea,'Línea Base')}</td>
         <td data-label="Plan de Trabajo Individual">${statusCell(plan,'Plan de Trabajo Individual')}</td>
         <td data-label="Evidencias de hitos">
-          <div class="hitos-cell">
-            ${milestoneStatusCell(hito1,'Hito 1')}
-            ${milestoneStatusCell(hito2,'Hito 2')}
-            ${milestoneStatusCell(hito3,'Hito 3')}
-            ${milestoneStatusCell(hito4,'Hito 4')}
+          <div class="vc-milestones">
+            <b>Mentoría</b>
+            ${[hito1,hito2,hito3,hito4].map((files,i)=>files.length?milestoneStatusCell(files,'Hito '+(i+1)):'').join('')}
+            ${[hito1,hito2,hito3,hito4].some(a=>!a.length)?'<small>Hitos pendientes · '+[hito1,hito2,hito3,hito4].map((a,i)=>a.length?null:i+1).filter(Boolean).join(', ')+'</small>':''}
+            ${namedMilestoneFiles(c,'Mentoría').length?namedMilestoneStatuses(c,'Mentoría'):''}
+            ${modalities.slice(1).map(type=>'<b>'+type+'</b>'+namedMilestoneStatuses(c,type)).join('')}
           </div>
         </td>
         <td data-label="Bitácoras">
@@ -1282,8 +1307,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 function fileRows(files){
   if(!files.length) return `<div class="empty-state">No hay archivos asociados.</div>`;
-  return files.map(f=>{
-    const name = fileName(f) || 'Archivo';
+  return files.map((f,i)=>{
+    const name = documentLabel(f,'Archivo',i,files.length);
     const url = fileUrl(f);
     const tipo = displayFileType(f);
     return `<div class="file-row">
@@ -1296,6 +1321,19 @@ function fileRows(files){
   }).join('');
 }
 
+function bitacoraSummary(totals,filter){
+  const all=totals[0], active=totals[filter], goal=COMPANY_GOAL_SECONDS;
+  const delta=all.seconds-goal, fmt=vcSessionHours.format;
+  const status=delta<0?'Faltan '+fmt(-delta):'Meta cumplida'+(delta?' (+'+fmt(delta)+')':'');
+  const progress=`<section class="vc-overall">
+    <div><b>Avance general del acompañamiento</b><strong>${modeTime(all)} / 12 h</strong></div>
+    <progress aria-label="Avance general de la empresa" max="${goal}" value="${Math.min(goal,all.seconds)}"></progress>
+    <div><span>${status}</span>${all.total>all.matched?'<small>Sesiones sin duración · '+(all.total-all.matched)+'</small>':''}</div>
+  </section>`;
+  const selection=`<div class="vc-selection" role="status"><b>${filter?modalities[filter-1]+' seleccionada':'Todas las modalidades'}</b>
+    <span>${filter?modeTime(active)+' · ':''}${active.total===1?'1 sesión registrada':active.total+' sesiones registradas'}${active.total>active.matched?' · '+(active.total-active.matched)+' sin duración':''}</span></div>`;
+  return {progress,selection};
+}
 function openBitacoras(id,filter=0){
   if(!Number.isInteger(filter)||filter<0||filter>3) filter=0;
   const c = state.companies.find(x=>x.id===Number(id));
@@ -1345,8 +1383,8 @@ function openBitacoras(id,filter=0){
       </article>
     `;
   }).join('');
-  const summary = `<div class="mode-summary"><strong>${durationText(totals[0])} / 12 h</strong> de acompañamiento · ${vcSessionHours.label(totals[filter])}</div>`;
-  openModal(hourCompany(c),'Bitácoras de la empresa',controls + summary + (html || '<div class="empty-state">Aún no hay bitácoras de esta modalidad.</div>'));
+  const {progress,selection}=bitacoraSummary(totals,filter);
+  openModal(hourCompany(c),'Bitácoras de la empresa',progress + controls + selection + (html || '<div class="empty-state">Aún no hay bitácoras de esta modalidad.</div>'));
   modalBody.dataset.company = String(c.id);
   modalBody.dataset.mode = String(filter);
   modalBody.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -1370,7 +1408,7 @@ function followDoc(label,files){
   const seen=new Set();
   const rows=[];
   for(const f of [latest,...files]){
-    const url=fileUrl(f), name=fileName(f)||label;
+    const url=fileUrl(f), name=documentLabel(f,'Archivo',rows.length,files.length);
     const key=url||f;
     if(seen.has(key)) continue;
     seen.add(key);
