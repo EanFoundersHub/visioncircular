@@ -240,7 +240,7 @@ body::after{width:280px;height:280px;left:-140px;bottom:8%}
 /* Métricas */
 .summary{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:14px;
   margin:18px 0 22px;
 }
@@ -294,6 +294,12 @@ body::after{width:280px;height:280px;left:-140px;bottom:8%}
   margin-top:8px
 }
 
+.hour-card{background:linear-gradient(120deg,#e9f7fb,#e8faef)}
+.hour-card .metric-value,.company-hours{color:#09694f;font-variant-numeric:tabular-nums}
+.hour-card .metric-value{font-size:clamp(24px,2.1vw,31px)}
+.company-hours{margin-top:12px;font-weight:800;font-size:14px;line-height:1.5}
+.company-hours small{display:block;font-size:11px;color:var(--fh-muted);font-weight:600}
+.bitacora-meta.session-duration{color:#09694f;font-size:13px;font-weight:800}
 /* Herramientas */
 .toolbar{
   display:flex;
@@ -633,7 +639,8 @@ tbody tr:hover{background:#FFFDF8}
 
 @media(max-width:1100px){
   .fh-ean{display:none}
-  .summary{grid-template-columns:repeat(2,1fr)}
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hour-card{grid-column:1/-1}
 }
 @media(max-width:1000px){
   .fh-header{padding:14px 18px}
@@ -732,6 +739,11 @@ tbody tr:hover{background:#FFFDF8}
     <div class="metric"><div class="metric-label">Línea Base</div><div class="metric-value" id="m-linea">0/5</div><div class="metric-note">Empresas con archivo asociado</div></div>
     <div class="metric"><div class="metric-label">Plan de Trabajo Individual</div><div class="metric-value" id="m-plan">0/5</div><div class="metric-note">Empresas con archivo asociado</div></div>
     <div class="metric"><div class="metric-label">Bitácoras</div><div class="metric-value" id="m-bitas">0</div><div class="metric-note">Registros encontrados</div></div>
+    <div class="metric hour-card">
+      <div class="metric-label">Horas de acompañamiento</div>
+      <div class="metric-value" id="m-hours">—</div>
+      <div class="metric-note" id="m-hours-note" aria-live="polite">Consultando sesiones…</div>
+    </div>
   </section>
 
   <div class="toolbar">
@@ -779,7 +791,7 @@ tbody tr:hover{background:#FFFDF8}
   </div>
 </div>
 
-<script src="../vc-session-hours.js?v=4"></script>
+<script src="../vc-session-hours.js?v=4&admin=2"></script>
 <script>
 const CONFIG = {
   endpoint: 'https://defaultc06fb5591b684b84a14f47d0d837a5.ab.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/fa6c958a049e43919cb6a0946789c970/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=OvSwHW35AZx6Vji2AYt4VsmrqFRAcV_uivpX1TXlkZ8',
@@ -1002,6 +1014,12 @@ function statusCell(files, label){
 function render(){
   const q = norm(state.filter);
   const list = state.companies.filter(c => !q || norm(c.label).includes(q) || norm(c.empresa).includes(q) || norm(hourCompany(c)).includes(q));
+  updateMetrics(list);
+  const total = companyDuration(list);
+  $('#m-hours').textContent = durationText(total);
+  $('#m-hours-note').textContent = list.length
+    ? `${total.matched} de ${total.total} sesiones con duración`
+    : state.companies.length ? 'Sin coincidencias' : 'Sin datos disponibles';
   $('#mentor-hours-list').innerHTML = list.length ? hoursHtml(list) : 'No hay empresas que coincidan con la búsqueda.';
 
   if(!list.length){
@@ -1017,11 +1035,13 @@ function render(){
     const hito3 = requiredFiles(c,'Evidencia Hito 3');
     const hito4 = requiredFiles(c,'Evidencia Hito 4');
     const bcount = c.bitacoras.length;
+    const hours = companyDuration([c]);
     const recs = recordingsCount(c);
     return `
       <tr>
         <td data-label="Empresa">
-          <div class="company-name">${esc(c.label)}</div>
+          <div class="company-name">${esc(hourCompany(c))}</div>
+          <div class="company-hours"><small>Horas de acompañamiento</small>${durationText(hours)}</div>
           <div class="company-raw">${esc(c.empresa)}</div>
         </td>
         <td data-label="Línea Base">${statusCell(linea,'Línea Base')}</td>
@@ -1097,17 +1117,25 @@ function hoursSummary(companies) {
   return groups;
 }
 
+function sumHours(rows) {
+  return rows.reduce((t,r) => ({
+    seconds:t.seconds+r.seconds, matched:t.matched+r.matched, total:t.total+r.total
+  }),{seconds:0,matched:0,total:0});
+}
+function companyDuration(companies) {
+  return sumHours(hoursSummary(companies).flatMap(group => group.rows));
+}
+function durationText(total) {
+  return total.matched ? vcSessionHours.format(total.seconds) : total.total ? 'Pendiente' : '—';
+}
 function hoursHtml(companies) {
   const groups = hoursSummary(companies);
   if (!groups.length) return '<p>No hay sesiones disponibles para calcular horas.</p>';
-  const sum = rows => rows.reduce((t,r) => ({
-    seconds:t.seconds+r.seconds, matched:t.matched+r.matched, total:t.total+r.total
-  }),{seconds:0,matched:0,total:0});
-  const all = sum(groups.flatMap(g => g.rows));
+  const all = sumHours(groups.flatMap(g => g.rows));
   return `<section class="hours-summary">
     <div class="hours-total"><strong>Total de acompañamiento</strong><span>${esc(vcSessionHours.label(all))}</span></div>
     <div class="hours-groups">${groups.map(({type,rows}) => {
-      const total = sum(rows);
+      const total = sumHours(rows);
       return `<section class="hours-group">
         <div class="hours-heading"><strong>${esc(type)}</strong><b>${total.matched ? vcSessionHours.format(total.seconds) : 'Pendiente'}</b></div>
         ${rows.map(r => `<div class="file-row"><div><strong>${esc(r.company)}</strong><br>${esc(r.mentor)}</div>
@@ -1119,14 +1147,14 @@ function hoursHtml(companies) {
   </section>`;
 }
 
-function updateMetrics(){
-  const n = state.companies.length || CONFIG.companies.length;
-  const linea = state.companies.filter(c => requiredFiles(c,'Línea Base').length).length;
-  const plan = state.companies.filter(c => requiredFiles(c,'Plan de Trabajo Individual').length).length;
-  const bitas = state.companies.reduce((s,c)=>s+c.bitacoras.length,0);
+function updateMetrics(companies){
+  const n = companies.length;
+  const linea = companies.filter(c => requiredFiles(c,'Línea Base').length).length;
+  const plan = companies.filter(c => requiredFiles(c,'Plan de Trabajo Individual').length).length;
+  const bitas = companies.reduce((s,c)=>s+c.bitacoras.length,0);
   $('#m-companies').textContent = n;
-  $('#m-linea').textContent = `${linea}/${n}`;
-  $('#m-plan').textContent = `${plan}/${n}`;
+  $('#m-linea').textContent = n ? `${linea}/${n}` : "—";
+  $('#m-plan').textContent = n ? `${plan}/${n}` : "—";
   $('#m-bitas').textContent = bitas;
 
 }
@@ -1188,9 +1216,9 @@ function openBitacoras(id){
       <article class="bitacora-card">
         <div class="bitacora-head">
           <div>
-            <div class="bitacora-title">Bitácora ${esc(ordinal)}</div>
+            <div class="bitacora-title">Bitácora ${esc(ordinal)} · ${esc(getBitacoraType(b))}</div>
             <div class="bitacora-meta">${esc(formatDate(fecha))} · ${esc(mentor)}</div>
-            <div class="bitacora-meta">${duration ? `${vcSessionHours.reportedSeconds(b) ? 'Horas impartidas' : 'Duración registrada'} · ${vcSessionHours.format(duration)}` : 'Duración pendiente de verificar'}</div>
+            <div class="bitacora-meta session-duration">${duration ? `${vcSessionHours.reportedSeconds(b) ? 'Horas impartidas' : 'Duración registrada'} · ${vcSessionHours.format(duration)}` : 'Duración pendiente de verificar'}</div>
           </div>
           <span class="pill ${files.length?'ok':'empty'}">${files.length} archivo(s)</span>
         </div>
@@ -1205,7 +1233,7 @@ function openBitacoras(id){
       </article>
     `;
   }).join('');
-  openModal(c.label,'Bitácoras de la empresa',html);
+  openModal(hourCompany(c),'Bitácoras de la empresa',hoursHtml([c]) + html);
 }
 
 function openFiles(id){
@@ -1293,6 +1321,9 @@ function openCompany(id){
 
 async function loadAll(){
   statusEl.textContent='Actualizando información…';
+  $('#m-hours').textContent='—';
+  $('#m-hours-note').textContent='Consultando sesiones…';
+  $('#mentor-hours-list').textContent='Actualizando horas…';
   errorsEl.innerHTML='';
   body.innerHTML=`<tr><td colspan="7" class="loading-row">Consultando las empresas…</td></tr>`;
   $('#refresh-btn').disabled=true;
@@ -1306,7 +1337,6 @@ async function loadAll(){
   });
 
   state.companies = good.sort((a,b)=>a.id-b.id);
-  updateMetrics();
   render();
 
   if(errors.length){
