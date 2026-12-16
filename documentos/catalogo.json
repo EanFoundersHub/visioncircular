@@ -393,16 +393,6 @@
               "orden": 1,
               "recursos": [
                 {
-                  "id": "rueda-img-1185",
-                  "orden": 1,
-                  "rol": "grabacion"
-                },
-                {
-                  "id": "rueda-img-1186",
-                  "orden": 2,
-                  "rol": "grabacion"
-                },
-                {
                   "id": "rueda-img-1187",
                   "orden": 3,
                   "rol": "grabacion"
@@ -877,26 +867,6 @@
       "tipo": "youtube",
       "videoUrl": "https://youtu.be/spPSifDBc9c",
       "fecha": "2026-10-28"
-    },
-    {
-      "id": "rueda-img-1185",
-      "titulo": "IMG_1185.MOV",
-      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
-      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
-      "subcategoria": "Registro visual",
-      "tipo": "mov",
-      "mediaKind": "video",
-      "workerAssetRef": "img-1185"
-    },
-    {
-      "id": "rueda-img-1186",
-      "titulo": "IMG_1186.MOV",
-      "descripcion": "Video de la Rueda de Conexiones Visión Circular.",
-      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
-      "subcategoria": "Registro visual",
-      "tipo": "mov",
-      "mediaKind": "video",
-      "workerAssetRef": "img-1186"
     },
     {
       "id": "rueda-img-1187",
