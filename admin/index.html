@@ -921,7 +921,8 @@ function fileUrl(file){
   path = path.replace(/^\/+/, '');
   if(path.toLowerCase().startsWith('documents/')) path = path.slice('documents/'.length);
   const encoded = path.split('/').map(part => encodeURIComponent(part)).join('/');
-  return CONFIG.oneDriveDocumentsBase.replace(/\/$/,'') + '/' + encoded;
+  const url = CONFIG.oneDriveDocumentsBase.replace(/\/$/,'') + '/' + encoded;
+  return /\.docx$/i.test(path) ? url + '?web=1' : url;
 }
 function isAssociated(file){
   return norm(v(file,['Estado','estado'])) === 'asociado';
