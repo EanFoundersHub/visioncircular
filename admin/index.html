@@ -300,6 +300,17 @@ body::after{width:280px;height:280px;left:-140px;bottom:8%}
 .company-hours{margin-top:12px;font-weight:800;font-size:14px;line-height:1.5}
 .company-hours small{display:block;font-size:11px;color:var(--fh-muted);font-weight:600}
 .bitacora-meta.session-duration{color:#09694f;font-size:13px;font-weight:800}
+.goal-panel{margin:16px 0 20px;padding:16px;background:#f3f8fb;border-radius:16px}
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:10px;margin-top:12px}
+.goal-item{border:1px solid #dfe9ef;background:white;padding:14px;border-radius:12px;color:#40566b;font-size:12px}
+.goal-item strong,.goal-time{color:var(--fh-black);font-size:14px}
+.goal-time{font-size:19px;font-weight:800;margin:8px 0 0}
+.goal-item small{font-size:11px;color:#52687c;font-weight:500}
+.goal-item progress{display:block;width:100%;height:9px;accent-color:#215f96;margin:8px 0}
+.goal-item.complete{background:#e7f8ee;border-color:#a4e1c4;color:#09694f}
+.goal-item.complete progress{accent-color:#087e5d}
+.goal-note{margin-top:12px;color:#40566b}
+.goal-note strong{color:#142e52}
 /* Herramientas */
 .toolbar{
   display:flex;
@@ -737,7 +748,7 @@ tbody tr:hover{background:#FFFDF8}
   <section class="summary">
     <div class="metric"><div class="metric-label">Empresas</div><div class="metric-value" id="m-companies">5</div><div class="metric-note">Iniciativas activas</div></div>
     <div class="metric"><div class="metric-label">Línea Base</div><div class="metric-value" id="m-linea">0/5</div><div class="metric-note">Empresas con archivo asociado</div></div>
-    <div class="metric"><div class="metric-label">Plan de Trabajo Individual</div><div class="metric-value" id="m-plan">0/5</div><div class="metric-note">Empresas con archivo asociado</div></div>
+    <div class="metric"><div class="metric-label">Plan individual de mentoría</div><div class="metric-value" id="m-plan">0/5</div><div class="metric-note">Empresas con archivo asociado</div></div>
     <div class="metric"><div class="metric-label">Bitácoras</div><div class="metric-value" id="m-bitas">0</div><div class="metric-note">Registros encontrados</div></div>
     <div class="metric hour-card">
       <div class="metric-label">Horas de acompañamiento</div>
@@ -754,7 +765,7 @@ tbody tr:hover{background:#FFFDF8}
   <div id="errors"></div>
 
   <details class="metric" id="mentor-hours-panel" style="margin-bottom:16px" open>
-    <summary class="metric-label">Horas de acompañamiento por modalidad, empresa y responsable</summary>
+    <summary class="metric-label">Avance por empresa y horas por modalidad y responsable</summary>
     <div class="metric-note" id="mentor-hours-list">Cargando…</div>
   </details>
 
@@ -1041,7 +1052,7 @@ function render(){
       <tr>
         <td data-label="Empresa">
           <div class="company-name">${esc(hourCompany(c))}</div>
-          <div class="company-hours"><small>Horas de acompañamiento</small>${durationText(hours)}</div>
+          <div class="company-hours"><small>Horas de acompañamiento</small>${durationText(hours)} / 12 h</div>
           <div class="company-raw">${esc(c.empresa)}</div>
         </td>
         <td data-label="Línea Base">${statusCell(linea,'Línea Base')}</td>
@@ -1128,18 +1139,46 @@ function companyDuration(companies) {
 function durationText(total) {
   return total.matched ? vcSessionHours.format(total.seconds) : total.total ? 'Pendiente' : '—';
 }
+const COMPANY_GOAL_SECONDS = 12 * 3600;
+function companyProgress(companies) {
+  const rows = companies.map(company => {
+    const total = companyDuration([company]);
+    const remaining = Math.max(0, COMPANY_GOAL_SECONDS - total.seconds);
+    return {company, total, remaining};
+  });
+  return {rows, complete:rows.filter(r => !r.remaining).length,
+    remaining:rows.reduce((n,r)=>n+r.remaining,0)};
+}
+function progressHtml(companies) {
+  const {rows, complete, remaining} = companyProgress(companies);
+  const fmt = vcSessionHours.format;
+  return `<section class="goal-panel">
+    <div class="hours-total"><strong>Meta por empresa · 12 horas</strong>
+      <span>${complete} de ${rows.length} con meta cumplida</span></div>
+    <div class="goal-grid">${rows.map(({company,total,remaining}) => `
+      <div class="goal-item${remaining ? '' : ' complete'}">
+        <strong>${esc(hourCompany(company))}</strong>
+        <div class="goal-time">${total.matched ? fmt(total.seconds) : 'Sin registro'} <small>/ 12 h</small></div>
+        <progress aria-label="Avance de ${esc(hourCompany(company))}" max="${COMPANY_GOAL_SECONDS}" value="${Math.min(total.seconds,COMPANY_GOAL_SECONDS)}"></progress>
+        <div>${remaining ? 'Faltan ' + fmt(remaining) : 'Meta cumplida'}</div>
+        <small>${total.total} sesiones${total.matched < total.total ? ' · ' + (total.total-total.matched) + ' sin duración' : ''}</small>
+      </div>`).join('')}</div>
+    ${rows.length > 1 ? `<div class="goal-note">Faltan <strong>${fmt(remaining)}</strong> para que cada empresa alcance su meta. Las horas adicionales de una empresa no se descuentan de las demás.</div>` : ''}
+  </section>`;
+}
 function hoursHtml(companies) {
   const groups = hoursSummary(companies);
-  if (!groups.length) return '<p>No hay sesiones disponibles para calcular horas.</p>';
+  if (!groups.length) return progressHtml(companies);
   const all = sumHours(groups.flatMap(g => g.rows));
   return `<section class="hours-summary">
     <div class="hours-total"><strong>Total de acompañamiento</strong><span>${esc(vcSessionHours.label(all))}</span></div>
+    ${progressHtml(companies)}
     <div class="hours-groups">${groups.map(({type,rows}) => {
       const total = sumHours(rows);
       return `<section class="hours-group">
         <div class="hours-heading"><strong>${esc(type)}</strong><b>${total.matched ? vcSessionHours.format(total.seconds) : 'Pendiente'}</b></div>
         ${rows.map(r => `<div class="file-row"><div><strong>${esc(r.company)}</strong><br>${esc(r.mentor)}</div>
-          <div class="hours-amount"><strong>${r.matched ? vcSessionHours.format(r.seconds) : 'Pendiente'}</strong><br>${r.matched}/${r.total} con duración</div></div>`).join('')}
+          <div class="hours-amount"><strong>${r.matched ? vcSessionHours.format(r.seconds) : 'Pendiente'}</strong><br>${r.matched} de ${r.total} sesiones con duración</div></div>`).join('')}
       </section>`;
     }).join('')}</div>
     ${companies.length > 1 ? `<details style="margin-top:12px"><summary style="cursor:pointer">Horas registradas por mentor o asesor</summary>
