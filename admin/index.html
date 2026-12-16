@@ -1125,7 +1125,7 @@ function render(){
       <tr>
         <td data-label="Empresa">
           <div class="company-name">${esc(hourCompany(c))}</div>
-          <div class="company-hours"><small>Horas de acompañamiento</small>${durationText(hours)} / 12 h</div>
+          <div class="company-hours"><small>Horas de acompañamiento</small>${durationText(hours)}</div>
           <div class="company-raw">${esc(c.empresa)}</div>
         </td>
         <td data-label="Línea Base">${statusCell(linea,'Línea Base')}</td>
@@ -1216,9 +1216,13 @@ function durationText(total) {
   return total.matched ? vcSessionHours.format(total.seconds) : total.total ? 'Pendiente' : '—';
 }
 const COMPANY_GOAL_SECONDS = 12 * 3600;
+const MENTORING_INDEX = modalities.indexOf('Mentoría');
+function mentoringHours(company) {
+  return byMode(company)[MENTORING_INDEX];
+}
 function companyProgress(companies) {
   const rows = companies.map(company => {
-    const total = companyDuration([company]);
+    const total = mentoringHours(company);
     const remaining = Math.max(0, COMPANY_GOAL_SECONDS - total.seconds);
     return {company, total, remaining};
   });
@@ -1241,18 +1245,18 @@ function progressHtml(companies) {
   const {rows, complete, remaining} = companyProgress(companies);
   const fmt = vcSessionHours.format;
   return `<section class="goal-panel">
-    <div class="hours-total"><strong>Meta por empresa · 12 horas</strong>
+    <div class="hours-total"><strong>Meta por empresa · 12 horas de mentoría</strong>
       <span>${complete} de ${rows.length} con meta cumplida</span></div>
     <div class="goal-grid">${rows.map(({company,total,remaining}) => `
       <div class="goal-item${remaining ? '' : ' complete'}">
         <strong>${esc(hourCompany(company))}</strong>
-        <div class="goal-time">${total.matched ? fmt(total.seconds) : 'Sin registro'} <small>/ 12 h</small></div>
-        <progress aria-label="Avance de ${esc(hourCompany(company))}" max="${COMPANY_GOAL_SECONDS}" value="${Math.min(total.seconds,COMPANY_GOAL_SECONDS)}"></progress>
+        <div class="goal-time">${modeTime(total)} <small>/ 12 h</small></div>
+        <progress aria-label="Avance de mentoría de ${esc(hourCompany(company))}" max="${COMPANY_GOAL_SECONDS}" value="${Math.min(total.seconds,COMPANY_GOAL_SECONDS)}"></progress>
         ${modeRows(company)}
         <div>${remaining ? 'Faltan ' + fmt(remaining) : 'Meta cumplida'}</div>
-        <small>${total.total} sesiones${total.matched < total.total ? ' · ' + (total.total-total.matched) + ' sin duración' : ''}</small>
+        <small>${total.total} sesiones de mentoría${total.matched < total.total ? ' · ' + (total.total-total.matched) + ' sin duración' : ''}</small>
       </div>`).join('')}</div>
-    ${rows.length > 1 ? `<div class="goal-note">Faltan <strong>${fmt(remaining)}</strong> para que cada empresa alcance su meta. Las horas adicionales de una empresa no se descuentan de las demás.</div>` : ''}
+    ${rows.length > 1 ? `<div class="goal-note">Faltan <strong>${fmt(remaining)}</strong> de mentoría en total. Las asesorías y el seguimiento técnico se contabilizan por separado.</div>` : ''}
   </section>`;
 }
 function hoursHtml(companies) {
@@ -1324,13 +1328,13 @@ function fileRows(files){
 }
 
 function bitacoraSummary(totals,filter){
-  const all=totals[0], active=totals[filter], goal=COMPANY_GOAL_SECONDS;
-  const delta=all.seconds-goal, fmt=vcSessionHours.format;
+  const mentoring=totals[MENTORING_INDEX+1], active=totals[filter], goal=COMPANY_GOAL_SECONDS;
+  const delta=mentoring.seconds-goal, fmt=vcSessionHours.format;
   const status=delta<0?'Faltan '+fmt(-delta):'Meta cumplida'+(delta?' (+'+fmt(delta)+')':'');
   const progress=`<section class="vc-overall">
-    <div><b>Avance general del acompañamiento</b><strong>${modeTime(all)} / 12 h</strong></div>
-    <progress aria-label="Avance general de la empresa" max="${goal}" value="${Math.min(goal,all.seconds)}"></progress>
-    <div><span>${status}</span>${all.total>all.matched?'<small>Sesiones sin duración · '+(all.total-all.matched)+'</small>':''}</div>
+    <div><b>Avance de mentoría</b><strong>${modeTime(mentoring)} / 12 h</strong></div>
+    <progress aria-label="Avance de mentoría de la empresa" max="${goal}" value="${Math.min(goal,mentoring.seconds)}"></progress>
+    <div><span>${status}</span>${mentoring.total>mentoring.matched?'<small>Sesiones sin duración · '+(mentoring.total-mentoring.matched)+'</small>':''}</div>
   </section>`;
   const selection=`<div class="vc-selection" role="status"><b>${filter?modalities[filter-1]+(filter===4?' seleccionado':' seleccionada'):'Todas las modalidades'}</b>
     <span>${filter?modeTime(active)+' · ':''}${active.total===1?'1 sesión registrada':active.total+' sesiones registradas'}${active.total>active.matched?' · '+(active.total-active.matched)+' sin duración':''}</span></div>`;
@@ -1426,13 +1430,13 @@ function followDoc(label,files){
 function openCompany(id){
   const c=state.companies.find(x=>x.id===Number(id));
   if(!c)return;
-  const total=companyDuration([c]), groups=hoursSummary([c]);
+  const total=mentoringHours(c), groups=hoursSummary([c]);
   const pending=Math.max(0,COMPANY_GOAL_SECONDS-total.seconds);
   const extra=type=>namedMilestoneFiles(c,type).length?
     '<div class="follow-extra"><b>Hitos personalizados</b>'+namedMilestoneStatuses(c,type)+'</div>':'';
   const html=`<div class="follow">
     <div><div class="follow-top">
-      <div><b>${modeTime(total)} / 12 h</b> · ${pending?'Faltan '+vcSessionHours.format(pending):'Meta cumplida'}
+      <div><b>Mentoría · ${modeTime(total)} / 12 h</b> · ${pending?'Faltan '+vcSessionHours.format(pending):'Meta cumplida'}
       <small>${c.bitacoras.length} bitácoras · ${recordingsCount(c)} grabaciones</small></div>
       <div class="actions"><button class="action primary" onclick="openBitacoras(${c.id})">Ver bitácoras</button>
       <button class="action" onclick="openFiles(${c.id})" ${c.archivos.length?'':'disabled'}>Ver archivos (${c.archivos.length})</button></div>
