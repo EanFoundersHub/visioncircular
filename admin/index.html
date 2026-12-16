@@ -318,7 +318,7 @@ body::after{width:280px;height:280px;left:-140px;bottom:8%}
 .mode-row:hover,.mode-filter:hover{background:#e1f3f6}
 .mode-row:focus-visible,.mode-filter:focus-visible{outline:3px solid #408fba}
 .mode-controls{position:sticky;top:-20px;z-index:3;background:white;padding:12px 0}
-.mode-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
+.mode-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
 .mode-filter{padding:12px 10px;text-align:left;background:#f1f7fa;border-radius:13px;font-size:12px;font-weight:700}
 .mode-filter span{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .mode-filter b{padding:2px 7px;background:#dceef0;color:#14517b;border-radius:12px}
@@ -719,7 +719,7 @@ tbody tr:hover{background:#FFFDF8}
 .follow{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);font-size:13px}
 .follow-top,.follow-doc,.follow-overview{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .follow-top .action,.follow-doc .action{white-space:nowrap;flex:none;min-height:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.follow-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.follow-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .follow-modes button,.follow-panel{background:white;border:1px solid #dce7ec;border-radius:16px;overflow:hidden}
 .follow-modes button{text-align:left;padding:13px;font:inherit;color:var(--fh-teal-dark);background:linear-gradient(125deg,#eff7ff,#edfaf5);cursor:pointer}
 .follow-modes button:hover,.follow-modes button:focus-visible{border-color:#168064;box-shadow:var(--fh-shadow-soft)}
@@ -1135,7 +1135,7 @@ function render(){
             ${[hito1,hito2,hito3,hito4].map((files,i)=>files.length?milestoneStatusCell(files,'Hito '+(i+1)):'').join('')}
             ${[hito1,hito2,hito3,hito4].some(a=>!a.length)?'<small>Hitos pendientes · '+[hito1,hito2,hito3,hito4].map((a,i)=>a.length?null:i+1).filter(Boolean).join(', ')+'</small>':''}
             ${namedMilestoneFiles(c,'Mentoría').length?namedMilestoneStatuses(c,'Mentoría'):''}
-            ${modalities.slice(1).map(type=>'<b>'+type+'</b>'+namedMilestoneStatuses(c,type)).join('')}
+            ${modalities.slice(1,3).map(type=>'<b>'+type+'</b>'+namedMilestoneStatuses(c,type)).join('')}
           </div>
         </td>
         <td data-label="Bitácoras">
@@ -1161,6 +1161,7 @@ function normalizeBitaTypeValue(value) {
   const raw = String(source ?? '').trim();
   if (!raw) return 'Mentoría';
   const normalized = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (normalized === 'seguimiento tecnico') return 'Seguimiento técnico';
   if (normalized.includes('asesoria') && normalized.includes('financiera')) return 'Asesoría financiera';
   if (normalized.includes('asesoria') && normalized.includes('comercial')) return 'Asesoría comercial';
   return 'Mentoría';
@@ -1187,7 +1188,7 @@ function mentorHours(companies) {
     ({b}) => b);
 }
 
-const modalities = ['Mentoría','Asesoría comercial','Asesoría financiera'];
+const modalities = ['Mentoría','Asesoría comercial','Asesoría financiera','Seguimiento técnico'];
 function hoursSummary(companies) {
   const groups = [];
   for (const type of modalities) {
@@ -1330,12 +1331,12 @@ function bitacoraSummary(totals,filter){
     <progress aria-label="Avance general de la empresa" max="${goal}" value="${Math.min(goal,all.seconds)}"></progress>
     <div><span>${status}</span>${all.total>all.matched?'<small>Sesiones sin duración · '+(all.total-all.matched)+'</small>':''}</div>
   </section>`;
-  const selection=`<div class="vc-selection" role="status"><b>${filter?modalities[filter-1]+' seleccionada':'Todas las modalidades'}</b>
+  const selection=`<div class="vc-selection" role="status"><b>${filter?modalities[filter-1]+(filter===4?' seleccionado':' seleccionada'):'Todas las modalidades'}</b>
     <span>${filter?modeTime(active)+' · ':''}${active.total===1?'1 sesión registrada':active.total+' sesiones registradas'}${active.total>active.matched?' · '+(active.total-active.matched)+' sin duración':''}</span></div>`;
   return {progress,selection};
 }
 function openBitacoras(id,filter=0){
-  if(!Number.isInteger(filter)||filter<0||filter>3) filter=0;
+  if(!Number.isInteger(filter)||filter<0||filter>modalities.length) filter=0;
   const c = state.companies.find(x=>x.id===Number(id));
   if(!c) return;
   if(!c.bitacoras.length){
@@ -1446,7 +1447,7 @@ function openCompany(id){
       ${followDoc('Plan de trabajo individual',requiredFiles(c,'Plan de Trabajo Individual'))}
       ${[1,2,3,4].map(n=>followDoc('Hito '+n,requiredFiles(c,'Evidencia Hito '+n))).join('')}
       ${extra('Mentoría')}</section>
-    ${modalities.slice(1).map(type=>`<section class="follow-panel"><h3>${type}</h3>
+    ${modalities.slice(1,3).map(type=>`<section class="follow-panel"><h3>${type}</h3>
       ${followDoc('Plan de trabajo',advisorPlanFiles(c,type))}${extra(type)}</section>`).join('')}
   </div>`;
   openModal(hourCompany(c),'Resumen de seguimiento',html);
