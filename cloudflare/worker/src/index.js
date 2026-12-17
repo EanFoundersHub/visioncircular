@@ -239,7 +239,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/auth') return authenticate(request, env);
       if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/asset/')) return streamGalleryAsset(request, env, decodeURIComponent(url.pathname.slice(7)));
       if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/preview/')) return streamGalleryAsset(request, env, decodeURIComponent(url.pathname.slice(9)), true);
-      if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/document/')) return streamPublicDocument(request, env, decodeURIComponent(url.pathname.slice(9)));
+      if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/document/')) return streamPublicDocument(request, env, decodeURIComponent(url.pathname.slice(10)));
       if (request.method === 'GET' && url.pathname === '/player') return player(request, env, url.searchParams.get('video') || '');
       if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/video/')) return streamVideo(request, env, decodeURIComponent(url.pathname.slice(7)));
       if (request.method === 'GET' && url.pathname === '/health') return new Response('ok', { headers: securityHeaders('text/plain; charset=utf-8') });
