@@ -377,7 +377,7 @@
     {
       "id": "rueda-conexiones-vision-circular",
       "titulo": "RUEDA DE CONEXIONES VISION CIRCULAR",
-      "descripcion": "Registro visual de la Rueda de Conexiones de Visión Circular.",
+      "descripcion": "Presentación de Growth, fotografías y videos de la Rueda de Conexiones de Visión Circular.",
       "orden": 3,
       "modulos": [
         {
@@ -531,6 +531,26 @@
                   "id": "rueda-img-3010",
                   "orden": 30,
                   "rol": "foto"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "crecer-conectado-growth",
+          "titulo": "Crecer conectado · Growth",
+          "descripcion": "Presentación de Growth de la Rueda de Conexiones Empresariales de la Universidad Ean.",
+          "orden": 2,
+          "submodulos": [
+            {
+              "id": "presentacion-growth",
+              "titulo": "Presentación de la jornada",
+              "orden": 1,
+              "recursos": [
+                {
+                  "id": "rueda-crecer-conectado-pdf",
+                  "orden": 1,
+                  "rol": "presentacion"
                 }
               ]
             }
@@ -1164,6 +1184,15 @@
       "mediaKind": "image",
       "workerAssetRef": "img-3010",
       "workerPreviewRef": "img-3010"
+    },
+    {
+      "id": "rueda-crecer-conectado-pdf",
+      "titulo": "Crecer conectado · Growth · Rueda de Conexiones EAN",
+      "descripcion": "Presentación de la Rueda de Conexiones Empresariales de la Universidad Ean.",
+      "categoria": "RUEDA DE CONEXIONES VISION CIRCULAR",
+      "subcategoria": "Presentación",
+      "tipo": "pdf",
+      "ruta": "documentos/rueda-conexiones/Crecer_conectado_Growth_EAN.pdf"
     }
   ]
 }
