@@ -918,6 +918,17 @@ function fileUrl(file){
   const shared = String(v(file,['SharingUrl','sharingUrl']) || '');
   if(/^https:\/\/(docs|drive)\.google\.com\//i.test(shared)) return shared;
 
+  const workerDocuments = {
+    'FOUNDERS HUB_1. HOMEKO - Estrategia Comercial.docx':'homeko-estrategia',
+    'FOUNDERS HUB_2. HOMEKO - Portafolio y Lead Scoring (Ítems 2 y 5).xlsx':'homeko-portafolio',
+    'FOUNDERS HUB_3. Benchmark - Homeko.xlsx':'homeko-benchmark',
+    'FOUNDERS HUB_Biocírculo - Plan de Gestión Comercial y Marketing (90 Días).xlsx':'biocirculo-plan-90-dias',
+    'FOUNDERS HUB_DISEÑO COMERCIAL SESIÓN REUSALO- ACOPLASTICOS.docx':'reusalo-diseno-acoplasticos',
+    'FOUNDERS HUB_Mejora de Acoplasticos Comite directivo - Reusalo.pptx':'reusalo-mejora-acoplasticos'
+  };
+  const workerRef = workerDocuments[String(v(file,['NombreArchivo','Title','{Name}']) || '').trim()];
+  if(workerRef) return `https://vision-circular-videos.afcaballero.workers.dev/document/${workerRef}`;
+
   let path = String(v(file,['RutaArchivo','rutaArchivo']) || '');
   if(!path) return '';
   path = path.replace(/^\/+/, '');

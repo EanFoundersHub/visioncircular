@@ -40,6 +40,15 @@ const GALLERY_ASSETS = Object.freeze({
   'img-3010': { name: 'IMG_3010.jpeg', key: 'rueda-conexiones-20261210/originales/IMG_3010.jpeg', previewKey: 'rueda-conexiones-20261210/originales/IMG_3010.jpeg', contentType: 'image/jpeg' }
 });
 
+const PUBLIC_DOCUMENTS = Object.freeze({
+  'homeko-estrategia': { name: 'HOMEKO - Estrategia Comercial.docx', key: 'entregables-comerciales/homeko/estrategia-comercial.docx', contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+  'homeko-portafolio': { name: 'HOMEKO - Portafolio y Lead Scoring.xlsx', key: 'entregables-comerciales/homeko/portafolio-lead-scoring.xlsx', contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  'homeko-benchmark': { name: 'Benchmark - Homeko.xlsx', key: 'entregables-comerciales/homeko/benchmark.xlsx', contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  'biocirculo-plan-90-dias': { name: 'Biocírculo - Plan de Gestión Comercial y Marketing (90 Días).xlsx', key: 'entregables-comerciales/biocirculo/plan-90-dias.xlsx', contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  'reusalo-diseno-acoplasticos': { name: 'DISEÑO COMERCIAL SESIÓN REUSALO- ACOPLASTICOS.docx', key: 'entregables-comerciales/reusalo/diseno-acoplasticos.docx', contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+  'reusalo-mejora-acoplasticos': { name: 'Mejora de Acoplasticos Comite directivo - Reusalo.pptx', key: 'entregables-comerciales/reusalo/mejora-acoplasticos.pptx', contentType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }
+});
+
 const authRequired = env => String(env.AUTH_REQUIRED).toLowerCase() === 'true';
 
 function videoMap(env) {
@@ -208,6 +217,20 @@ async function streamGalleryAsset(request, env, ref, preview = false) {
   return new Response(request.method === 'HEAD' ? null : object.body, { status: rangeHeader ? 206 : 200, headers });
 }
 
+async function streamPublicDocument(request, env, ref) {
+  const asset = PUBLIC_DOCUMENTS[ref];
+  if (!asset) return new Response('No encontrado', { status: 404, headers: securityHeaders('text/plain; charset=utf-8') });
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (!(await env.MEDIA_LIMITER.limit({ key: `media:document:${ip}` })).success) return new Response('Límite temporal alcanzado', { status: 429, headers: securityHeaders('text/plain; charset=utf-8') });
+  const object = request.method === 'HEAD' ? await env.VIDEOS.head(asset.key) : await env.VIDEOS.get(asset.key);
+  if (!object) return new Response('No encontrado', { status: 404, headers: securityHeaders('text/plain; charset=utf-8') });
+  const headers = new Headers({ 'Cache-Control': 'public, max-age=300', 'Content-Type': asset.contentType, ETag: object.httpEtag });
+  object.writeHttpMetadata(headers); headers.set('Content-Type', asset.contentType);
+  if (request.url.includes('download=1')) headers.set('Content-Disposition', `attachment; filename="${asset.name}"`);
+  headers.set('Content-Length', String(object.size));
+  return new Response(request.method === 'HEAD' ? null : object.body, { status: 200, headers });
+}
+
 export default {
   async fetch(request, env) {
     try {
@@ -216,6 +239,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/auth') return authenticate(request, env);
       if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/asset/')) return streamGalleryAsset(request, env, decodeURIComponent(url.pathname.slice(7)));
       if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/preview/')) return streamGalleryAsset(request, env, decodeURIComponent(url.pathname.slice(9)), true);
+      if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/document/')) return streamPublicDocument(request, env, decodeURIComponent(url.pathname.slice(9)));
       if (request.method === 'GET' && url.pathname === '/player') return player(request, env, url.searchParams.get('video') || '');
       if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/video/')) return streamVideo(request, env, decodeURIComponent(url.pathname.slice(7)));
       if (request.method === 'GET' && url.pathname === '/health') return new Response('ok', { headers: securityHeaders('text/plain; charset=utf-8') });
